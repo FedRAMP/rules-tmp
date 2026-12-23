@@ -11,6 +11,10 @@
 
     // Bundler mode
     "moduleResolution": "bundler",
+    "paths": {
+      "fedramp-rules-validation": ["./validation/src/index.ts"],
+      "fedramp-rules-validation/distribution": ["./validation/src/distribution.ts"]
+    },
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,

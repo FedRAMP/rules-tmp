@@ -19,7 +19,11 @@
     "schema:accept": "bun --no-install ./validation/src/cli.ts schema --config ./validation.config.json --accept",
     "repair": "bun --no-install ./validation/src/cli.ts repair --interactive --config ./validation.config.json",
     "typecheck": "tsc --noEmit",
-    "report": "bun run report.ts"
+    "report": "bun run report.ts",
+    "release:build": "bun --no-install --no-env-file ./release/cli.ts build",
+    "release:prepare": "bun --no-install --no-env-file ./release/cli.ts prepare",
+    "release:verify": "bun --no-install --no-env-file ./release/cli.ts verify",
+    "release:check": "bun --no-install --no-env-file ./release/cli.ts check"
   },
   "dependencies": {
     "ajv": "8.20.0",
