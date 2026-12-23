@@ -148,6 +148,68 @@
     ]
   },
   {
+    "id": "custom-display-order",
+    "select": "display-order",
+    "edit": [{ "op": "set", "path": "/display_order", "value": "$reversed" }],
+    "expect": [],
+    "pass": ["schema.validate", "fedramp.display-order", "fedramp.layout"]
+  },
+  {
+    "id": "missing-display-order-id",
+    "select": "display-order",
+    "edit": [{ "op": "remove", "path": "/display_order/0" }],
+    "expect": [
+      {
+        "checkId": "fedramp.display-order",
+        "code": "missing-display-order-id",
+        "severity": "error",
+        "path": "/display_order",
+        "expected": "$first"
+      }
+    ]
+  },
+  {
+    "id": "unexpected-display-order-id",
+    "select": "display-order",
+    "edit": [{ "op": "set", "path": "/display_order", "value": "$extra" }],
+    "expect": [
+      {
+        "checkId": "fedramp.display-order",
+        "code": "unexpected-display-order-id",
+        "severity": "error",
+        "path": "/display_order/0",
+        "actual": "$unknown"
+      }
+    ],
+    "pass": ["schema.validate", "fedramp.citations"]
+  },
+  {
+    "id": "duplicate-display-order-id",
+    "select": "display-order",
+    "edit": [{ "op": "set", "path": "/display_order/1", "value": "$first" }],
+    "expect": [
+      {
+        "checkId": "schema.validate",
+        "code": "uniqueItems",
+        "severity": "error",
+        "path": "/display_order"
+      }
+    ]
+  },
+  {
+    "id": "malformed-display-order-id",
+    "select": "display-order",
+    "edit": [{ "op": "set", "path": "/display_order/0", "value": "invalid" }],
+    "expect": [
+      {
+        "checkId": "schema.validate",
+        "code": "pattern",
+        "severity": "error",
+        "path": "/display_order/0"
+      }
+    ]
+  },
+  {
     "id": "missing-subset",
     "select": "single-group",
     "edit": [{ "op": "remove", "path": "$declaration" }],

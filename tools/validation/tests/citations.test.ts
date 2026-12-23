@@ -87,6 +87,7 @@ test("current FRR and KSI citations resolve locally, then in the configured base
   };
   Object.assign(group, { "ABC-DEF-TWO": extra });
   Reflect.deleteProperty(group, "ABC-DEF-ONE");
+  overlay.FRR.ABC.info.subsets.DEF.display_order = ["ABC-DEF-TWO"];
   Reflect.deleteProperty(overlay.KSI.ABC.indicators, "KSI-ABC-ONE");
   expect((await check(base, overlay)).result.findings).toEqual([]);
   extra.notes[0] = "ABC-DEF-ONE (Old Name) and KSI-ABC-ONE Timeliness.";

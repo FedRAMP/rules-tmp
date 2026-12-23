@@ -50,6 +50,9 @@ export function citationMentions(schema: unknown) {
   return function* (local: Records, base?: Records): Generator<Mention> {
     for (const { pointer, value } of local.source.strings) {
       if (/\/(?:updated|reference_url_web_name)(?:\/|$)/.test(pointer)) continue;
+      // Subset order is local membership. A visible pilot or base citation
+      // cannot establish it, and display-name repairs must leave IDs alone.
+      if (/^\/FRR\/[^/]+\/info\/(?:[^/]+\/)?subsets\/[^/]+\/display_order\//.test(pointer)) continue;
       if (!value.includes("-")) continue;
       const needsName = named(pointer);
       const masked = needsName ? prose(value) : "";

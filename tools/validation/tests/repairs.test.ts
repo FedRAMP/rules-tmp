@@ -192,6 +192,8 @@ test("name repair selects local and inherited targets for full phrases and leave
 test("order candidates preserve all values and unconfigured sequences across collections", async () => {
   const d = document();
   d.info.version = "11";
+  Object.assign(group(d), { "ABC-DEF-AAA": { ...group(d)[aligned], name: "Second" } });
+  d.FRR.ABC.info.subsets.DEF.display_order = [aligned, "ABC-DEF-AAA"];
   const definition = d.FRD.data.all["FRD-ONE"];
   Object.assign(definition, { alts: ["Zulu", "Alpha", "Zulu"] });
   const records = [
@@ -223,6 +225,8 @@ test("order candidates preserve all values and unconfigured sequences across col
   const actual = JSON.parse(text[0]!);
   expect(actual).toEqual(JSON.parse(JSON.stringify(d)));
   expect(Object.keys(actual.FRR)).toEqual(["ABC", "FRC", "IVV"]);
+  expect(Object.keys(group(actual))).toEqual(["ABC-DEF-AAA", aligned]);
+  expect(actual.FRR.ABC.info.subsets.DEF.display_order).toEqual([aligned, "ABC-DEF-AAA"]);
   expect(Object.keys(actual.CTL.AC["AC-01"].updated[0])).toEqual(["version", "comment", "issue"]);
 });
 

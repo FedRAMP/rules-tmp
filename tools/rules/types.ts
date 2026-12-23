@@ -160,6 +160,7 @@ export interface FrrSubsetDefinition {
   name: string;
   description: string;
   applicability: FrrSubsetApplicability;
+  display_order: string[];
 }
 
 type DocumentInfo = {

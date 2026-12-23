@@ -50,6 +50,7 @@ export const subset = {
   name: "Service",
   description: "Service requirements.",
   applicability,
+  display_order: ["ABC-DEF-ONE"],
 };
 const header = {
   name: "Example",
@@ -71,7 +72,7 @@ function sourceRule(name: string, b: string[], c: string[], d: string[]) {
   };
 }
 
-function processInfo(web_name: string) {
+function processInfo(web_name: string, id: string) {
   return {
     name: "Controls",
     web_name,
@@ -88,6 +89,7 @@ function processInfo(web_name: string) {
             classes: ["B", "C", "D"],
             affects: ["Providers"],
           },
+          display_order: [id],
         },
       },
     },
@@ -101,11 +103,11 @@ export function rev5() {
   return {
     FRR: {
       FRC: {
-        info: processInfo("baseline"),
+        info: processInfo("baseline", "FRC-CSF-BSL"),
         data: { rev5: { CSF: { "FRC-CSF-BSL": required } } },
       },
       IVV: {
-        info: processInfo("annual"),
+        info: processInfo("annual", "IVV-CSF-AIA"),
         data: { rev5: { CSF: { "IVV-CSF-AIA": annual } } },
       },
     },

@@ -92,6 +92,7 @@ test("ID segments do not introduce primary or secondary obligations", async () =
     "ABC-DEF-MAY": companion,
     "ABC-DEF-ONE": r,
   } as typeof d.FRR.ABC.data.all.DEF;
+  d.FRR.ABC.info.subsets.DEF.display_order.push("ABC-DEF-MAY");
   r.statement = "Under ABC-DEF-MAY (Timing), providers MUST act within 3 days.";
   const report = await check(d);
   expect(report.result.findings).toMatchObject([{ code: "missing-timeframe", severity: "error" }]);

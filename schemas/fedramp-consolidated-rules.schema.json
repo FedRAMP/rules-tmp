@@ -264,11 +264,17 @@
     },
     "frr_subset_definition": {
       "type": "object",
-      "required": ["name", "description", "applicability"],
+      "required": ["name", "description", "applicability", "display_order"],
       "properties": {
         "name": { "type": "string" },
         "description": { "type": "string" },
-        "applicability": { "$ref": "#/$defs/frr_subset_applicability" }
+        "applicability": { "$ref": "#/$defs/frr_subset_applicability" },
+        "display_order": {
+          "description": "Every rule ID covered by this subset declaration, in the intended display order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/frr_requirement_id" },
+          "uniqueItems": true
+        }
       },
       "additionalProperties": false
     },

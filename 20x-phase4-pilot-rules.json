@@ -89,7 +89,26 @@
               "paths": ["Agency"],
               "classes": ["G"],
               "affects": ["Agency Providers"]
-            }
+            },
+            "display_order": [
+              "APO-AGP-ADS",
+              "APO-AGP-AFC",
+              "APO-AGP-ATO",
+              "APO-AGP-AUN",
+              "APO-AGP-IMP",
+              "APO-AGP-MKT",
+              "APO-AGP-PFR",
+              "APO-AGP-POI",
+              "APO-AGP-SCG",
+              "APO-AGP-ATU",
+              "APO-AGP-CCR",
+              "APO-AGP-TCN",
+              "APO-AGP-RIS",
+              "APO-AGP-CCM",
+              "APO-AGP-FRA",
+              "APO-AGP-IOR",
+              "APO-AGP-TCW"
+            ]
           }
         },
         "20x": {
@@ -362,7 +381,8 @@
                 "paths": ["Program"],
                 "classes": ["D"],
                 "affects": ["Providers"]
-              }
+              },
+              "display_order": ["CDS-CSX-API"]
             }
           }
         },
@@ -406,7 +426,8 @@
                 "paths": ["Program"],
                 "classes": ["D"],
                 "affects": ["Providers"]
-              }
+              },
+              "display_order": ["CMU-CSO-PQS"]
             }
           }
         },
@@ -454,7 +475,8 @@
                 "paths": ["Program"],
                 "classes": ["D"],
                 "affects": ["Providers"]
-              }
+              },
+              "display_order": ["FRC-CLD-CCH", "FRC-CLD-PCD", "FRC-CLD-CTP"]
             },
             "FRA": {
               "name": "FedRAMP Responsibilities",
@@ -464,7 +486,8 @@
                 "paths": ["Program"],
                 "classes": ["D"],
                 "affects": ["FedRAMP"]
-              }
+              },
+              "display_order": ["FRC-FRA-FOD"]
             }
           }
         },
@@ -548,7 +571,8 @@
                 "paths": ["Program"],
                 "classes": ["D"],
                 "affects": ["Providers"]
-              }
+              },
+              "display_order": ["SDR-CSX-KMT"]
             }
           }
         },
@@ -597,7 +621,8 @@
                 "paths": ["Program"],
                 "classes": ["D"],
                 "affects": ["Providers"]
-              }
+              },
+              "display_order": ["VDR-TFR-MVX"]
             }
           }
         },
@@ -643,7 +668,8 @@
                 "paths": ["Program"],
                 "classes": ["D"],
                 "affects": ["Providers"]
-              }
+              },
+              "display_order": ["VER-EVA-IOC"]
             },
             "TFR": {
               "name": "Timeframes",
@@ -653,7 +679,8 @@
                 "paths": ["Program"],
                 "classes": ["D"],
                 "affects": ["Providers"]
-              }
+              },
+              "display_order": ["VER-TFR-MRH"]
             }
           }
         },

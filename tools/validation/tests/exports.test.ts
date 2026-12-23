@@ -56,6 +56,28 @@ test("do not borrow another declaration's class, paths, type or audience", () =>
   expect(projection(d, a).FRR).toEqual({});
 });
 
+test("provider display order filters the curated sequence by class and framework", () => {
+  const d = document();
+  const { info, data } = d.FRR.ABC;
+  const order = ["ABC-DEF-TWO", "ABC-DEF-REV", "ABC-DEF-ONE", "ABC-DEF-OPT"];
+  info.subsets.DEF.display_order = order;
+  info.subsets.DEF.applicability.types.push("Rev5");
+  Object.assign(data.all.DEF, {
+    "ABC-DEF-OPT": { ...rule, varies_by_class: { a: { applicable: false } } },
+  });
+  Object.assign(data, {
+    "20x": { DEF: { "ABC-DEF-TWO": rule } },
+    rev5: { DEF: { "ABC-DEF-REV": rule } },
+  });
+  const records = index(d);
+  const read = (out: unknown) => JSON.parse(JSON.stringify(out)).FRR.ABC.info.subsets.DEF.display_order;
+  expect(read(expectedEnriched(records))).toEqual(order);
+  for (const project of [expected, expectedEnriched]) {
+    expect(read(project(records, a))).toEqual(["ABC-DEF-TWO", "ABC-DEF-ONE"]);
+    expect(read(project(records, b))).toEqual(["ABC-DEF-REV", "ABC-DEF-ONE", "ABC-DEF-OPT"]);
+  }
+});
+
 test("actual class inclusion, exclusion, replacement, dates and defaults survive projection", () => {
   const d = document();
   const member = d.FRR.ABC.data.all.DEF["ABC-DEF-ONE"];

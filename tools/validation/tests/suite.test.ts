@@ -6,6 +6,7 @@ import "./portability.test";
 import "./identity.test";
 import "./source.test";
 import "./applicability.test";
+import "./display-order.test";
 import "./content.test";
 import "./force.test";
 import "./timeframes.test";

@@ -151,6 +151,7 @@ test("the inventory resolves applicable forces and counts each record and schema
         affects: ["Providers"],
         classes: ["A", "B"],
       },
+      display_order: ["ABC-DEF-ONE", "ABC-DEF-TWO"],
     },
   };
   const schema = { name: "Example", url: "https://example.org/schema" };

@@ -19,6 +19,7 @@ const usage =
 function scopedSubsets(
   subsets: Record<string, FrrSubsetDefinition> | undefined,
   selected: Set<FrrSubsetDefinition>,
+  ids: ReadonlySet<string>,
   type: CertificationType,
   className: ClassName,
 ) {
@@ -36,6 +37,7 @@ function scopedSubsets(
               types: [type],
               classes: [className],
             },
+            display_order: subset.display_order.filter((id) => ids.has(id)),
           },
         ]),
     ),
@@ -70,11 +72,11 @@ function providerRules(
     const specific = type === "Rev5" ? rev5 : twentyX;
     const info = {
       ...common,
-      ...scopedSubsets(common.subsets, selected, type, className),
+      ...scopedSubsets(common.subsets, selected, ids, type, className),
       ...(specific && {
         [framework]: {
           ...specific,
-          ...scopedSubsets(specific.subsets, selected, type, className),
+          ...scopedSubsets(specific.subsets, selected, ids, type, className),
         },
       }),
     };

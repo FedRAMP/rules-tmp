@@ -60,6 +60,15 @@ function targets(records: Records, schema: unknown, base?: Records) {
     const app = d.pointer + "/applicability";
     if (!object(d.fields.applicability)) continue;
     add("subset", d.pointer);
+    const order = d.fields.display_order;
+    if (Array.isArray(order) && order.length > 1) {
+      add("display-order", d.pointer, {
+        first: order[0],
+        reversed: order.toReversed(),
+        extra: [unknown, ...order],
+        unknown,
+      });
+    }
     if (d.id.endsWith("X")) add("x-subset", d.pointer);
     if (d.scope === "rev5" && !d.id.endsWith("X")) add("local-rev5", d.pointer);
     const same = declarations.filter((o) => o.id === d.id);

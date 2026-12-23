@@ -126,6 +126,11 @@ const checks: SourceCheck[] = [
     async () => (await import("../checks/subsets")).declarations,
   ),
   indexed(
+    "fedramp.display-order",
+    ["8A", "8B", "20C"],
+    async () => (await import("../checks/subsets")).displayOrder,
+  ),
+  indexed(
     "fedramp.audience",
     ["8C"],
     async () => (await import("../checks/applicability")).audience,
@@ -400,6 +405,7 @@ export async function openOutputInputs(configPath: string, exports: boolean) {
     for (const id of [
       "fedramp.unique-ids",
       "fedramp.declarations",
+      "fedramp.display-order",
       "fedramp.audience",
       "fedramp.applicability",
       "fedramp.completeness",

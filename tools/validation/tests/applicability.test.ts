@@ -57,6 +57,7 @@ test("conflicting declarations preserve competing values, counts, ties and paths
   const second = structuredClone(data.FRR.ABC);
   second.info.subsets.DEF.name = "Another";
   second.info.subsets.DEF.description = "Different";
+  second.info.subsets.DEF.display_order = [];
   Object.assign(data.FRR, { XYZ: { ...second, data: {} } });
   const report = await check(data);
   const conflict = report.result.findings.find((f) => f.code === "subset-identity")!;
@@ -85,10 +86,11 @@ test("a declaration must belong to the local process and scope, even for an empt
   const pilot = document(true);
   const section = pilot.FRR.ABC;
   Reflect.deleteProperty(section.info, "subsets");
-  Object.assign(section.info, { rev5: { subsets: { DEF: declaration({ types: ["Rev5"] }) } } });
-  Object.assign(pilot.FRR, {
-    XYZ: { info: { ...base.FRR.ABC.info, web_name: "xyz" }, data: {} },
-  });
+  const unusedRev5 = { ...declaration({ types: ["Rev5"] }), display_order: [] };
+  Object.assign(section.info, { rev5: { subsets: { DEF: unusedRev5 } } });
+  const elsewhere = structuredClone(base.FRR.ABC.info);
+  elsewhere.subsets.DEF.display_order = [];
+  Object.assign(pilot.FRR, { XYZ: { info: { ...elsewhere, web_name: "xyz" }, data: {} } });
   const { result } = await check(base, pilot);
   expect(result.findings.map((f) => [f.at.sourceId, f.code])).toEqual([
     ["extra", "undeclared-subset"],
@@ -102,6 +104,7 @@ test("a declaration must belong to the local process and scope, even for an empt
   expect(declarations(group(undefined, subset))).toEqual([]);
   const unused = document();
   unused.FRR.ABC.data.all.DEF = {} as typeof unused.FRR.ABC.data.all.DEF;
+  unused.FRR.ABC.info.subsets.DEF.display_order = [];
   const warning = await check(unused);
   expect(warning.result.status).toBe(0);
   expect(warning.result.findings[0]!.severity).toBe("warning");
@@ -112,7 +115,8 @@ test("X-suffix type and path restrictions use the supplied schema", async () => 
   const data = document();
   const section = data.FRR.ABC;
   Reflect.deleteProperty(section.info, "subsets");
-  Object.assign(section.info, { "20x": { subsets: { DEX: subset } } });
+  const dex = { ...subset, display_order: ["ABC-DEX-ONE"] };
+  Object.assign(section.info, { "20x": { subsets: { DEX: dex } } });
   Reflect.deleteProperty(section.data, "all");
   Object.assign(section.data, { "20x": { DEX: { "ABC-DEX-ONE": rule } } });
   expect((await check(data)).result.status).toBe(0);
@@ -120,7 +124,9 @@ test("X-suffix type and path restrictions use the supplied schema", async () => 
     ["paths", ["Agency"]],
     ["types", ["Rev5"]],
   ] as const) {
-    Object.assign(section.info, { "20x": { subsets: { DEX: declaration({ [field]: value }) } } });
+    Object.assign(section.info, {
+      "20x": { subsets: { DEX: { ...dex, applicability: { ...defaults, [field]: value } } } },
+    });
     const { result } = await check(data);
     expect(result.findings).toHaveLength(1);
     expect(result.findings).toMatchObject([

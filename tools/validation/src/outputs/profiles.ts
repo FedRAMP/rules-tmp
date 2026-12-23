@@ -107,9 +107,14 @@ function processes(records: Records, { framework, type, key, frameworks }: Profi
       const subsets: Record<string, unknown> = {};
       for (const d of used) {
         if (d.scope !== bucket) continue;
+        const order = d.fields.display_order;
+        if (!Array.isArray(order)) throw new Error("Missing display_order at " + d.pointer);
         subsets[d.id] = {
           ...d.fields,
           applicability: { ...fields(d.fields.applicability), types: [type], classes: [name] },
+          display_order: order.filter((id) =>
+            Object.values(data).some((groups) => Object.hasOwn(groups[d.id] ?? {}, id)),
+          ),
         };
       }
       return { ...header, subsets };

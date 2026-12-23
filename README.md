@@ -33,6 +33,30 @@ when interpreting the information.
 information. For maintenance tasks, also read
 [tools/AGENTS-TOOLS.md](tools/AGENTS-TOOLS.md).
 
+## FRR Display Order
+
+Use `display_order` to display the rules in each FRR subset. The rule keys in
+`data` stay alphabetical. Each declaration under `info.subsets` or
+`info.<type>.subsets` lists every rule ID it covers exactly once, in the order
+an editor wants readers to follow. For example, `FRR.CCM.info.subsets.AGM`
+includes this field.
+
+```json
+{
+  "display_order": ["CCM-AGM-ROR", "CCM-AGM-CSC"]
+}
+```
+
+A shared declaration can span multiple data buckets. For example,
+`FRR.VDR.info.subsets.TFR.display_order` includes rules from `data.all.TFR`,
+`data.20x.TFR` and `data.rev5.TFR`. Provider exports keep only the IDs in
+the selected profile and preserve their relative order. The Phase 4 overlay
+lists only its own rules.
+
+When adding, removing, moving or renaming a rule, update each affected list.
+You can reorder the IDs freely. Display order has no effect on applicability
+or force. Run [the source checks](tools/README.md#checks) to verify membership.
+
 ## Notes
 
 FRD definitions, FRR rules, individual FRR notifications, and KSI indicators
