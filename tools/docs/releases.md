@@ -61,13 +61,28 @@ review changes since that commit and advance the checkpoint as described in
 [Changelog generation](../AGENTS-TOOLS.md#changelog-generation). Publication
 still uses the commit selected by the workflow.
 
-Use `release: false` for interim changes. For the version being formally
-published, use `release: true`. Release notes include this entry and consecutive
-older false entries, stopping **before** the next true entry. That boundary is
-based on the changelog, so do not mark an interim version true unless it is
-intended to be a release. Notes retain Markdown, group rules/schema changes by
+Use `release: false` while preparing the next version and `release: true`
+when ready to publish. Keep editing the same draft until publication.
+The notes renderer retains support for historical false entries up to
+the previous true entry. Notes retain Markdown, group rules/schema changes by
 version, omit tooling, and deduplicate contributor handles case-insensitively.
 There is no automatic contributor discovery from commits.
+
+### Publication sequence
+
+A new consolidated release must be exactly one above the latest published
+consolidated GitHub release in the same baseline. For example, after
+`CR26.v34` publish `CR26.v35`. Drafts, prereleases and pilot entries cannot
+advance the sequence. Missing published history, a baseline transition or
+overflow past 99 requires separate review. The planned date must match the
+changelog. It can differ from the merge or publication date.
+
+Both the read-only preflight of a publication request and the writer enforce
+the sequence using current GitHub release metadata before any write. An
+identical retry or an explicit replacement can reissue the latest version.
+Force cannot skip numbers or authorize rollback. A dry run can preview a
+draft without enforcing the increment. The [integration check](validation.md#full-validation)
+gives advance notice against the selected Git base.
 
 ## Preview and publish
 

@@ -27,6 +27,7 @@ const checks = {
   "release.pairs": ["26C", "27A", "27B", "27C", "27D"],
 };
 type Id = keyof typeof checks;
+export const outputCheckIds = Object.keys(checks) as Id[];
 type Report = RunResult & {
   completed: string[];
   unavailable: { checkId: string; reason: string }[];
@@ -52,7 +53,7 @@ export async function verifyOutputs(
   const files = new Map<string, string>();
   files.set("changelog", join(project, "CHANGELOG.yml"));
   files.set("build", "Local build");
-  const selected = (Object.keys(checks) as Id[]).filter(
+  const selected = outputCheckIds.filter(
     (id) => suite === "outputs" || id.startsWith(suite + "."),
   );
   const result: Report = {

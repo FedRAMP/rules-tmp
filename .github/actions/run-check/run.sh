@@ -5,7 +5,7 @@ mkdir "$dir"
 cmd=(bun run --silent "$COMMAND")
 code=0
 case "$COMMAND" in
-  test:all|test:outputs)
+  test:all|test:full|test:outputs)
     if [[ $COMMAND == test:outputs ]]; then
       cmd+=(--build "${BUILD:?Supply the prepared candidate directory}")
     fi

@@ -22,3 +22,4 @@ import "./repairs.test";
 import "./exports.test";
 import "./release.test";
 import "./outputs.test";
+import "./registration.test";

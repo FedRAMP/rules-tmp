@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import type { Finding } from "../core/types";
 import { object, parts } from "../core/json";
 import { run, type SourceCheck } from "../core/runner";
+import { inputChecks } from "../core/inputs";
 
 import type { RecordCheck, Records } from "../fedramp/records";
 
@@ -385,6 +386,8 @@ export async function openOutputInputs(configPath: string, exports: boolean) {
 export function openRepairInputs(configPath: string) {
   return run(configPath, "repair", [schemaCheck], defaultOrdering);
 }
+
+export const sourceCheckIds = [...inputChecks, ...checks].map((check) => check.id);
 
 export async function openRules(configPath: string) {
   const report = await run(configPath, "rules", checks, defaultOrdering);

@@ -1,6 +1,11 @@
 name: Rules validation
 
-on: [push, workflow_dispatch]
+on:
+  push:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -8,14 +13,19 @@ permissions:
 jobs:
   shared:
     name: Shared rules, tools and outputs
+    if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      CHECK_COMMAND: ${{ (github.event_name != 'push' || github.ref == 'refs/heads/main') && 'test:full' || 'test:all' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ env.CHECK_COMMAND == 'test:full' && '0' || '1' }}
       - uses: ./.github/actions/setup-tools
         with:
           cache: "true"
       - uses: ./.github/actions/run-check
         with:
-          command: test:all
+          command: ${{ env.CHECK_COMMAND }}

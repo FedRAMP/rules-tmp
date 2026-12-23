@@ -11,6 +11,7 @@ import type { preview } from "../testing/schema";
 
 const defaultSeed = 20261222;
 const shortBudget = 16;
+export const extendedBudget = 256;
 export type Selection = "tools" | "all" | "catalog" | "fuzz" | "schema";
 export type ToolOptions = OutputOptions & {
   seed?: number;
@@ -29,7 +30,7 @@ export function options(selection: Selection, options: ToolOptions) {
     throw new Error("Build options require an output suite or all.");
   const { only, approve } = options;
   const seed = options.seed ?? defaultSeed;
-  const budget = options.budget ?? (selection === "fuzz" ? 256 : shortBudget);
+  const budget = options.budget ?? (selection === "fuzz" ? extendedBudget : shortBudget);
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)
     throw new Error("Use an unsigned 32-bit seed.");
   if (!Number.isSafeInteger(budget) || budget < 0 || budget > 10000)
@@ -58,7 +59,27 @@ export async function runTools(
   input: ToolOptions = {},
 ) {
   const opts = options(selection, input);
-  const { session, result: baseline, files } = await openRules(configPath);
+  return runShared(configPath, selection, input, opts, await openRules(configPath));
+}
+
+// The host's full suite uses the same session, jobs, catalog and output build.
+export function runExtended(
+  configPath: string,
+  keepBuild: string,
+  sources: Awaited<ReturnType<typeof openRules>>,
+) {
+  const input = { keepBuild };
+  const opts = { ...options("all", input), budget: extendedBudget };
+  return runShared(configPath, "all", input, opts, sources);
+}
+
+async function runShared(
+  configPath: string,
+  selection: Selection,
+  input: ToolOptions,
+  opts: ReturnType<typeof options>,
+  { session, result: baseline, files }: Awaited<ReturnType<typeof openRules>>,
+) {
   const jobs: Job[] = [];
   const problems: string[] = [];
   let checks: Awaited<ReturnType<typeof catalog>> | undefined;
@@ -101,7 +122,7 @@ export async function runTools(
   if (combined) {
     try {
       const { toolJobs } = await import("../testing/jobs");
-      jobs.push(...toolJobs(configPath, session?.toolsProject));
+      jobs.push(...toolJobs(configPath, session?.toolsProject, session?.toolsTests));
     } catch (error) {
       problems.push("Tools jobs unavailable. " + String(error));
     }

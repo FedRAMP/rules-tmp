@@ -20,6 +20,25 @@ Inspect each exit status. Warnings can coexist with success and appear in place 
 - **Outputs** — The full run generates once. Supplied builds replay with zero generation. Confirm all selected checks completed. A matching readable and minified pair can share an error. Run `test:outputs` to compare actual exports with the independent projection.
 - **Releases** — Use [release:build](releases.md#local-checks) to obtain versioned downloads. The test build is for diagnosis and replay. The service client runs only in the manual workflow.
 
+## Full validation
+
+Run `bun run test:full` from `tools/` with Git, curl, mise and the [locked dependencies](../README.md#setup). It runs the shared offline workload once, increasing the generated budget from 16 to 256. The temporary ZIP must have exactly the expected readable and compact entries under the correct version and profile paths. Its source and schema must match the input bytes. Mise runs actionlint 1.7.12 with the narrow Ubuntu 26.04 label exception. Optional shellcheck and pyflakes integrations are disabled for consistent results.
+
+| Trigger | Base for consolidated comparison | Eastern date |
+| --- | --- | --- |
+| PR opened, updated, reopened, marked ready or retargeted to main | Event base SHA against the tested merge result | PR update timestamp |
+| Push to main | Event `before` against `after`, including multi-commit pushes | Repository push timestamp, falling back to the head commit timestamp |
+| Manual validation | First parent on main, otherwise merge base with `origin/main` | Dispatched commit timestamp |
+| Local full or integration command | Merge base of HEAD and local `origin/main` against the working tree | Today |
+
+Use `--base <ref>` and `--as-of YYYY-MM-DD` for local replay. The comparison reads Git objects without changing the checkout or fetching refs. Missing history gives exit 2. Read `extra.evidence["integration.metadata"]` for the SHAs, input hashes, date source and release metadata.
+
+The comparison validates the base consolidated JSON with its own schema. Object order and whitespace do not count as changes. Array order and edits to content do. A content change calls for a one-step increment. Changing only the planned date requires no increment. Changing the version alone still checks its sequence. Unchanged data produces no timing warning, even on a later rerun. Increment and timing findings are advisory. Schema and changelog defects still fail. The manual [publication gate](releases.md#publication-sequence) uses published release history.
+
+`bun run test:links` visits the configured JSON datasets only. Structured URLs, web and form notifications, issue history, prose and Markdown destinations are included. For local links check the target file and any Markdown heading, line range or JSON Pointer. Remote fragments are omitted from requests. The report keeps each originating pointer, even when multiple records use the same URL.
+
+The checker resolves public HTTP(S) targets without credentials or proxies, pins their addresses and rechecks redirects. It uses four workers, up to five redirects and a ten-second budget per target. An unsuccessful HEAD gets a GET fallback, with one further GET for transient failures if time remains. Malformed destinations and broken local links fail. HTTP errors, timeouts and blocked destinations are warnings. Missing tooling or incomplete checks return 2. Inspect `extra.evidence["links.targets"].requests` for individual results. No live results are cached.
+
 ## How the code fits together
 
 | Component | Contract |
@@ -28,7 +47,8 @@ Inspect each exit status. Warnings can coexist with success and appear in place 
 | [Source checks](../validation/src/suites/rules.ts) | Check both datasets independently. Consolidated lookups stay within the consolidated dataset. Pilot lookups prefer local entries before inheriting base records. |
 | [Production code](../rules/) | Reports and exports share traversal, class resolution and selection. Match type, class and audience within a single compatible declaration. A class override replaces the whole field, including lists. |
 | [Output checks](../validation/src/suites/outputs.ts) | Run the actual exporter in a temporary project. Compare its outputs using independent [record indexes](../validation/src/fedramp/) and [profile expectations](../validation/src/outputs/profiles.ts). Scope exports and release history to the consolidated dataset. |
-| [Tools suite](../validation/src/suites/tools.ts) | Combine the explicit test entry point, compiler results, controlled edits and seeded cases. Only `all` adds the output workload. |
+| [Tools suite](../validation/src/suites/tools.ts) | Combine explicit test entry points, compiler results, controlled edits and seeded cases. The shared `all` run adds the output workload. |
+| [Full suite](../ci/full.ts) | Reuse the shared run, source session, ZIP and diagnostic format. Keep repository events and network access outside the portable validator. |
 | [Repairs](../validation/src/repairs/) | Keep mutations separate from checks. Test changes on disposable copies and inspect the [review prompts](../README.md#fixes). |
 
 For Rev5, compare each B–D control against `FRC-CSF-BSL` and each annual flag against `IVV-CSF-AIA`. Keep the production [control checker](../rules/control-metadata.ts) and the [validator](../validation/src/checks/controls.ts) independent. Historical IDs do not establish current applicability or an update date.
@@ -37,8 +57,9 @@ For Rev5, compare each B–D control against `FRC-CSF-BSL` and each annual flag 
 
 1. Implement the check in the package. Register one stable ID in its owning suite. Declare prerequisites and use the existing loader, indexes, class resolver and diagnostic renderer.
 2. Exercise a valid example, a controlled defect and any missing prerequisite. Report source, ID, pointer, expected and observed values, and a correction. Preserve grouped schema evidence and independent findings.
-3. Import new test modules explicitly in [suite.test.ts](../validation/tests/suite.test.ts). Add source mutations to [test-failures.json](../validation/data/test-failures.json). Keep expected results independent of the code under test.
-4. Run the focused test, `bun run test:tools` and `bun run test:all`. Review the package installation proof for path changes. The workflow runs the same commands and needs no second check list.
+3. Import test modules directly in the [validator suite](../validation/tests/suite.test.ts) or [host suite](../ci/tests/suite.test.ts). Both check for unregistered tests. Add source mutations to [test-failures.json](../validation/data/test-failures.json). Keep expected results independent of the code under test.
+4. For repository-only work, register a check in the [full suite](../ci/full.ts). Every entry runs in full. Prefixes `links.` and `integration.` also select the corresponding focused commands. Exercise failures offline using fixtures and injected transports. The Actions report verifies the registry against the selected and completed checks.
+5. Run the focused test, `bun run test:tools` and `bun run test:all`. For full-suite changes also run `bun run test:full`. Review the package installation proof for path changes. Workflow YAML does not need a list of tests.
 
 ## Catalog and schema review
 
@@ -53,6 +74,8 @@ bun run schema:preview --format json
 After an authorized schema change, review the diff, affected independent cases and gaps. Only after explicit approval run `bun run schema:accept <reviewed-sha256>` in a development copy with the exact `schema.current` from preview. Check [schema-golden.json](../validation/data/schema-golden.json), verify the manual catalog is unchanged, preview again and rerun the tools suite. Routine validation never updates expectations.
 
 ## Configuration and packaging
+
+The optional `toolsTests` setting names an explicit host Bun test entry point relative to the configuration. Only the tools and combined passes run it. Omit it for standalone consumers. Use trusted configurations for these passes because host tests execute code.
 
 [configs/validation.json](../configs/validation.json) names the schema, sources, optional ordering policy and host compiler project. These paths resolve beside the config. `outputBase` sets the base for relative `--project`, `--build` and `--keep-build` values. This checkout sets it to `..` so builds resolve from `tools/`. Without it, installed consumers retain config-relative paths. The default project is the parent of that base. Pass an absolute project path for a different layout.
 

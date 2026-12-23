@@ -3,6 +3,7 @@
   "ordering": "../validation/data/order-config.json",
   "outputBase": "..",
   "toolsProject": "../tsconfig.json",
+  "toolsTests": "../ci/tests/suite.test.ts",
   "sources": [
     {
       "id": "consolidated",

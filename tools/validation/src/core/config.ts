@@ -9,6 +9,7 @@ type Config = {
   ordering?: string;
   outputBase?: string;
   toolsProject?: string;
+  toolsTests?: string;
   sources: Source[];
 };
 
@@ -48,7 +49,9 @@ export function configure(
     return;
   }
   for (const key of Object.keys(value)) {
-    if (!["schema", "ordering", "outputBase", "toolsProject", "sources"].includes(key)) {
+    if (
+      !["schema", "ordering", "outputBase", "toolsProject", "toolsTests", "sources"].includes(key)
+    ) {
       invalid(child("", key), `Unknown option ${key}. The rules suite has a fixed check list.`);
     }
   }
@@ -59,6 +62,8 @@ export function configure(
     invalid("/outputBase", "Supply a base directory for relative build and project paths.");
   if (value.toolsProject !== undefined && !filled(value.toolsProject))
     invalid("/toolsProject", "Supply the host tools tsconfig path.");
+  if (value.toolsTests !== undefined && !filled(value.toolsTests))
+    invalid("/toolsTests", "Supply the host test entry point.");
 
   const paths = new Map([[identity(resolve(file)), "config"]]);
   function path(name: string, id: string, pointer: string) {
@@ -125,5 +130,15 @@ export function configure(
   const outputBase = filled(value.outputBase)
     ? resolve(dirname(file), value.outputBase)
     : undefined;
-  return { schema, ordering, outputBase, toolsProject, sources: [...bases, ...overlays] };
+  const toolsTests = filled(value.toolsTests)
+    ? resolve(dirname(file), value.toolsTests)
+    : undefined;
+  return {
+    schema,
+    ordering,
+    outputBase,
+    toolsProject,
+    toolsTests,
+    sources: [...bases, ...overlays],
+  };
 }

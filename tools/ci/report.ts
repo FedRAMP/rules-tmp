@@ -1,9 +1,14 @@
-// Transport checks only. The validation package owns suite membership and results.
+// Transport checks only. Get membership from each suite's own registry.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { RunResult, runOutputs, runTools } from "fedramp-rules-validation";
 import { strictJSON } from "fedramp-rules-validation/distribution";
 import config from "../configs/validation.json";
+import { selected as additionalIds, type Extra } from "./full";
+import { sourceCheckIds } from "../validation/src/suites/rules";
+import { outputCheckIds } from "../validation/src/suites/outputs";
+import { extendedBudget } from "../validation/src/suites/tools";
+import { jobPlan } from "../validation/src/testing/jobs";
 
 type All = Awaited<ReturnType<typeof runTools>>["result"];
 type Outputs = Awaited<ReturnType<typeof runOutputs>>["result"];
@@ -53,18 +58,19 @@ function inputs(result: RunResult, version: string) {
   return result.inputs;
 }
 
-function tools(report: All) {
-  const jobs = ids(report.jobs.map((job) => job.id));
+function tools(report: Omit<All, "suite">) {
+  const jobs = jobPlan(config.toolsProject, config.toolsTests);
   requireValue(
-    jobs.has("tools.typecheck") &&
-      jobs.has("tools.tests") &&
-      (!config.toolsProject || jobs.has("tools.project-typecheck")) &&
+    complete(
+      new Set(jobs.keys()),
+      report.jobs.map((job) => job.id),
+    ) &&
       report.jobs.every(
         (job) =>
           job.status === 0 &&
           job.exit === 0 &&
           typeof job.log === "string" &&
-          (job.id !== "tools.tests" || job.log.trim()),
+          (jobs.get(job.id)?.[1] !== "test" || job.log.trim()),
       ),
     "Incomplete tools jobs or logs",
   );
@@ -105,24 +111,62 @@ function tools(report: All) {
   );
 }
 
+export function checkExtra(extra: Extra, version: string, pairs: number) {
+  const expected = ids(additionalIds("full"));
+  requireValue(
+    extra.suite === "full" &&
+      extra.version === version &&
+      extra.status === 0 &&
+      empty(extra.failures) &&
+      extra.findings.every((f) => f.severity === "warning") &&
+      complete(expected, extra.selected) &&
+      complete(expected, extra.completed) &&
+      complete(expected, Object.keys(extra.evidence)),
+    "Incomplete additional checks",
+  );
+  const comparison = extra.evidence["integration.metadata"];
+  const links = extra.evidence["links.targets"];
+  const members = extra.evidence["release.inventory"]?.members;
+  requireValue(
+    comparison &&
+      [comparison.base, comparison.head].every((id) => /^[0-9a-f]{40}$/.test(id)) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(comparison.date) &&
+      comparison.actual.version &&
+      (!process.env.GITHUB_SHA || comparison.head === process.env.GITHUB_SHA),
+    "Missing comparison evidence",
+  );
+  requireValue(
+    links &&
+      links.requests.length &&
+      ids(links.requests.map((request) => request.url)).size === links.requests.length &&
+      links.requests.every((r) => r.locations.length) &&
+      links.occurrences ===
+        links.requests.reduce((n, request) => n + request.locations.length, links.local),
+    "Missing link evidence",
+  );
+  requireValue(members && ids(members).size === pairs * 2, "Incomplete ZIP inventory");
+}
+
 export function check(bytes: Buffer, suite: string) {
   const report = strictJSON("report", bytes).value as
     | (All & { suite: "all" })
+    | (Omit<All, "suite"> & { suite: "full"; extra: Extra })
     | (Outputs & { suite: "outputs" });
-  const full = suite === "all";
+  const combined = suite === "all" || suite === "full";
   const { version, baseline } = report;
   requireValue(
-    (full || suite === "outputs") && report.suite === suite && report.status === 0,
+    (combined || suite === "outputs") && report.suite === suite && report.status === 0,
     "Wrong suite or exit status",
   );
   requireValue(typeof version === "string" && version, "Missing package version");
-  requireValue(baseline.suite === (full ? "rules" : "prerequisites"), "Wrong source suite");
+  requireValue(baseline.suite === (combined ? "rules" : "prerequisites"), "Wrong source suite");
   const sources = inputs(baseline, version);
   const selected = ids(baseline.selected);
   const actual = sources.filter((s) => s.role === "consolidated" || s.role === "overlay");
-  const expected = config.sources.filter((s) => full || s.role === "consolidated");
+  const expected = config.sources.filter((s) => combined || s.role === "consolidated");
   requireValue(
     actual.length === expected.length &&
+      (!combined || complete(ids(sourceCheckIds), baseline.selected)) &&
       selected.has("schema.validate") &&
       actual.every(
         (s) =>
@@ -131,11 +175,12 @@ export function check(bytes: Buffer, suite: string) {
       ),
     "Incomplete source checks",
   );
-  if (report.suite === "all") tools(report);
-  const out = report.suite === "all" ? report.outputs : report;
+  if (report.suite !== "outputs") tools(report);
+  const out = report.suite === "outputs" ? report : report.outputs;
   requireValue(
     out?.suite === "outputs" &&
       empty(out.unavailable) &&
+      complete(ids(outputCheckIds), out.selected) &&
       complete(ids(out.selected), out.completed),
     "Incomplete output checks",
   );
@@ -154,7 +199,11 @@ export function check(bytes: Buffer, suite: string) {
       [out.pairs, out.requests].every((a) => Array.isArray(a) && a.length),
     "Missing release or export evidence",
   );
-  requireValue(out.builds === (full ? 1 : 0), "Unexpected build count");
+  requireValue(out.builds === (combined ? 1 : 0), "Unexpected build count");
+  if (report.suite === "full") {
+    requireValue(report.checks?.budget === extendedBudget, "Incomplete extended catalog");
+    checkExtra(report.extra, version, out.pairs.length);
+  }
 }
 
 function summary() {

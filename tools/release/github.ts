@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { base, compareVersions, maxArchive } from "fedramp-rules-validation/distribution";
 import { check, inspect, type Candidate } from "./candidate";
 import { publication, repository, requireFork } from "./fork";
+import { requirePublicationVersion } from "../ci/versions";
 
 type Release = {
   id: number;
@@ -198,6 +199,10 @@ async function release(candidate: Candidate, write: boolean, force: boolean, req
     if (!known && (await gh.tag(name)) === alias) known = true;
   }
   requireValue(known, "2026 tag does not point to a known release.");
+  // Both the read-only preflight for a requested publication and the writer
+  // check the live sequence. A dry run can still preview work in progress.
+  if (requested)
+    requirePublicationVersion(version, releases, !!existing && !existing.draft && !existing.prerelease);
   if (!write)
     return force
       ? "Forced preview. Reissue " +

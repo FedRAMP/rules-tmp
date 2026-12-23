@@ -32,7 +32,7 @@ Run the commands below from `tools/` with the pin active. Prefix them with `mise
 | [export-profile.ts](export-profile.ts) | Public JSON exporter. Its path is recorded in the generated metadata. |
 | [validation/](validation/) | Independently installable validator with its own [source](validation/src/), [test suite](validation/tests/) and [packaged data](validation/data/) |
 | [release/](release/) | Local release CLI, candidate identity, fork restrictions and GitHub service client |
-| [ci/](ci/) | Check the integrity of successful reports and format Actions summaries |
+| [ci/](ci/) | Run repository-specific checks, verify report completeness and format Actions summaries |
 | [scripts/](scripts/) | Install the two projects and pack the validator |
 | [docs/](docs/) | Current guides, verification evidence and proposed work |
 
@@ -40,7 +40,7 @@ Each Bun project keeps its own package manifest, lock and TypeScript configurati
 
 ## Checks
 
-Use `bun run test:all` for the [push workload](../.github/workflows/check.yml). Bare `bun test` uses discovery and skips parts of this workload.
+Use `bun run test:all` for offline work and `bun run test:full` to reproduce the [main and PR workload](../.github/workflows/check.yml). Bare `bun test` uses discovery and skips parts of both workloads.
 
 | Command | Scope |
 | --- | --- |
@@ -50,7 +50,18 @@ Use `bun run test:all` for the [push workload](../.github/workflows/check.yml). 
 | `bun run test:release` | Check consolidated changelog, source agreement, pending versions and readable/compact JSON pairs. |
 | `bun run test:outputs` | Run both groups of output checks against one build. |
 | `bun run typecheck` | Run the TypeScript compiler without emitting files. |
-| `bun run test:all` (also `bun run test`) | Run the shared push workload with one source session and one temporary release build. |
+| `bun run test:all` (also `bun run test`) | Run both explicit test suites and all offline checks with one source session and one temporary build. |
+| `bun run test:full` | Include the offline workload, 256 generated cases, complete ZIP inventory, Git comparison, live links and workflow lint. |
+| `bun run test:integration` | Check sources and compare consolidated content, version and planned date with a Git revision. |
+| `bun run test:links` | Check sources and inspect links in both datasets. This sends unauthenticated HTTP requests to public addresses. |
+
+For [full validation](docs/validation.md#full-validation) use a Git clone with main history, mise and curl on PATH. Mise resolves actionlint 1.7.12 on the first full run. The two focused commands run just the indicated extra checks alongside the source checks.
+
+```sh
+bun run test:full
+bun run test:integration --base origin/main --as-of 2026-12-23
+bun run test:links --format json
+```
 
 Use `--format json` for machine output or `--format both` to keep diagnostics on stderr. Status 0 means successful completion, 1 means defects and 2 means incomplete work. Inspect the baseline, unavailable checks, findings and nested `schemaErrors`. [Reading results and replaying builds](docs/validation.md#reading-results)
 
@@ -125,4 +136,4 @@ Review unresolved cases, history and live citation impacts before adopting any e
 
 There is no repository hook to install. Use `git config --show-origin --get core.hooksPath` to inspect any previous local setting. Leave changes to the checkout owner.
 
-The **Rules validation** workflow runs one read-only job, **Shared rules, tools and outputs**. Its summary links to the job log and the `checks-shared-<attempt>` artifact with `status`, `check.log` and `result.json`. [Hosted verification](docs/verification.md)
+The **Rules validation** workflow runs one read-only job, **Shared rules, tools and outputs**. Ordinary pushes use `test:all`. Pushes to main, PRs targeting main and manual runs use `test:full`. A branch push with an open PR can produce both runs. Each summary links to the job log and the `checks-shared-<attempt>` artifact with `status`, `check.log` and `result.json`. [Hosted verification](docs/verification.md)

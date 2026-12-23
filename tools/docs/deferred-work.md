@@ -27,18 +27,12 @@ These require coordinated changes to the [Draft 2020-12 schema](../../schemas/fe
 
 Keep the current schema authoritative pending an approved change. For any later implementation, review [schema acceptance](validation.md#catalog-and-schema-review), run all checks and compare all supported JSON exports. Adding a type to the schema or host must never authorize another dataset for release.
 
-## Version and integration policy
-
-**Audit 15E–H remains deferred by the maintainer.** Evaluate whether a check belongs before merge, after integration or at publication. The current workflow uses the reviewed commit and release eligibility flag.
-
-- Specify how to identify substantive changes per dataset and its previous main version. Consider skipped numbers, baseline changes, formatting, date-only edits and unrelated commits.
-- If a date must match integration, define the time zone and timestamp. Demonstrate stable results for delayed publication, reruns, and documentation-only commits. A later push cannot prevent an earlier merge.
-- Recommend whether this should be a warning, a gate or remain deferred. Do not restore Git-based reminders or impose a new release condition without a policy decision.
-
 ## Production transfer
 
 Review this separately when a transfer is requested. The fork currently enforces a repository name, numeric ID and test label in [fork.ts](../release/fork.ts) and the [manual workflow](../../.github/workflows/release.yml). Compare publisher permissions, target identity, tags and required checks before proposing a transfer through the working branch. Check for references to **Basic Integration Check** before adopting **Shared rules, tools and outputs**. Never disable the safeguards in the test fork.
 
 ## Closed work
+
+Audit 15E–H is covered by [consolidated integration warnings](validation.md#full-validation) and the [publication sequence](releases.md#publication-sequence). The planned date can differ from the Eastern comparison date. The pilot remains outside publication and version-increment checks. Review any future baseline rollover separately.
 
 The [migration](verification.md) already retired Python, discovery, the hook, the version register and old repair scripts. Class casing and cross-declaration membership are fixed in exports. Ordered notes, the optional `common` definition flag, obsolete status removal and removal of stored relationship and term lists are part of the current data contract. Keep those decisions intact. Historical release downloads and additional datasets remain outside the publication pipeline.
