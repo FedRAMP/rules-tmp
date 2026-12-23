@@ -12,7 +12,14 @@ export type Profile = {
   key: string;
   frameworks: readonly string[];
 };
-export type Request = { name: string; profile?: Profile; supported: boolean };
+// Without a provider profile, the plain request exports definitions and the
+// enriched request exports the complete consolidated document.
+export type Request = {
+  name: string;
+  profile?: Profile;
+  supported: boolean;
+  enriched?: boolean;
+};
 
 // The schema supplies the request vocabulary. Only the consolidated document
 // can turn a request into a download (20A). Normalize case before membership.
@@ -54,6 +61,10 @@ export function requests(source: unknown, schema: unknown): Request[] {
     )
       throw new Error("Unrecognized profile in /info/meta/profiles/" + framework + ".");
   }
+  const providers = result.filter((request) => request.profile);
+  result.push({ name: "consolidated-enriched", supported: true, enriched: true });
+  for (const request of providers)
+    result.push({ ...request, name: request.name + "-enriched", enriched: true });
   const names = new Set<string>();
   for (const { name } of result) {
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(name) || names.has(name))

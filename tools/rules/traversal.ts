@@ -7,12 +7,13 @@ interface RequirementVisit {
 }
 
 interface IndicatorVisit {
+  id: string;
   location: string;
   indicator: KsiIndicator;
 }
 
 export function visitRequirements(
-  document: RulesDocument,
+  document: Pick<RulesDocument, "FRR">,
   visitor: (visit: RequirementVisit) => void,
 ): void {
   for (const [sectionKey, section] of Object.entries(document.FRR ?? {})) {
@@ -31,12 +32,13 @@ export function visitRequirements(
 }
 
 export function visitIndicators(
-  document: RulesDocument,
+  document: Partial<Pick<RulesDocument, "KSI">>,
   visitor: (visit: IndicatorVisit) => void,
 ): void {
   for (const [themeKey, theme] of Object.entries(document.KSI ?? {})) {
     for (const [id, indicator] of Object.entries(theme.indicators ?? {})) {
       visitor({
+        id,
         location: `KSI.${themeKey}.indicators.${id}`,
         indicator,
       });

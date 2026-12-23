@@ -24,17 +24,25 @@ test("the full ZIP must contain every expected path and exact source bytes", () 
       [schemaFile, Buffer.from(schema)],
       ["fedramp-definitions.json", Buffer.from("{}")],
       ["20x/fedramp-providers-20x-class-a-rules.json", Buffer.from("{}")],
+      ["enriched/fedramp-consolidated-rules-enriched.json", Buffer.from("{}")],
+      ["enriched/20x/fedramp-providers-20x-class-a-rules-enriched.json", Buffer.from("{}")],
     ]),
   );
   expect(inventory(zip, version, source, schema).issues).toEqual([]);
   expect(inventory(zip, version, source + "\n", schema).issues).toHaveLength(1);
   expect(inventory(zip, version, source, schema + "\n").issues).toHaveLength(1);
-  for (const mutation of ["missing", "extra", "path", "compact"]) {
+  for (const mutation of ["missing", "extra", "path", "compact", "enriched", "misplaced"]) {
     const entries = readArchive(zip);
     const member = "fcr-" + version + "/fedramp-definitions.min.json";
     if (mutation === "missing" || mutation === "path") entries.delete(member);
     if (mutation === "extra" || mutation === "path") entries.set("extra.json", Buffer.from("{}"));
     if (mutation === "compact") entries.set(member, Buffer.from("[]"));
+    const enriched = "fcr-" + version + "/enriched/fedramp-consolidated-rules-enriched.min.json";
+    if (mutation === "enriched") entries.set(enriched, Buffer.from("[]"));
+    if (mutation === "misplaced") {
+      entries.set(enriched.replace("/enriched/", "/"), entries.get(enriched)!);
+      entries.delete(enriched);
+    }
     const edited = Buffer.concat([
       ...createZipArchiveSync([...entries].map(([name, data]) => ZipEntry.createSync(name, data))),
     ]);

@@ -8,6 +8,7 @@ import { fields, recordsFor } from "../fedramp/records";
 import { artifacts, checkGenerator, outcomes } from "../outputs/artifacts";
 import { build, sha } from "../outputs/build";
 import { differences } from "../outputs/compare";
+import { expectedEnriched } from "../outputs/enrichment";
 import { expected, projectionNumbers, requests, type Request } from "../outputs/profiles";
 import type { Entry } from "../outputs/history";
 import type { agreement, changelog } from "../outputs/changelog";
@@ -21,6 +22,7 @@ const checks = {
   "exports.generator": ["20I"],
   "exports.definitions": ["20H", "20I"],
   "exports.providers": ["9A", "20B", "20C", "20D", "20E", "20F", "20G", "20I", "20J"],
+  "exports.enriched": ["20I"],
   "release.changelog": ["25A", "25C", "25D"],
   "release.agreement": ["25C", "26B"],
   "release.boundaries": ["25B"],
@@ -205,14 +207,20 @@ export async function verifyOutputs(
         });
         const records = recordsFor(source, schema.value);
         function compare(request: Request) {
-          const id = request.profile ? "exports.providers" : "exports.definitions";
+          const id = request.enriched
+            ? "exports.enriched"
+            : request.profile
+              ? "exports.providers"
+              : "exports.definitions";
           attempt(id, () => {
             const actual = downloads!.get(request.name);
             if (!actual) return block(id, "Invalid JSON for " + request.name);
             report(
               id,
               differences(
-                expected(records, request.profile),
+                request.enriched
+                  ? expectedEnriched(records, request.profile)
+                  : expected(records, request.profile),
                 actual,
                 projectionNumbers(records.source, request.profile),
               ),
@@ -222,6 +230,7 @@ export async function verifyOutputs(
         for (const request of plan) if (request.supported) compare(request);
         complete("exports.providers");
         complete("exports.definitions");
+        complete("exports.enriched");
       }
     }
     if (release) {

@@ -46,7 +46,7 @@ Use `bun run test:all` for offline work and `bun run test:full` to reproduce the
 | --- | --- |
 | `bun run check` (also `check:rules`) | Check the configured consolidated source, then the pilot-specific overlay. Validate schema, semantics, citations, controls, history, ID order and formatting. |
 | `bun run test:tools` | Typecheck both projects, run the explicit tests and packed consumer, catalog and short seeded pass. The source result remains separately visible. |
-| `bun run test:exports` | Check the actual definitions and provider downloads and unsupported requests. |
+| `bun run test:exports` | Check definitions, provider profiles, enriched exports and unsupported requests. |
 | `bun run test:release` | Check consolidated changelog, source agreement, pending versions and readable/compact JSON pairs. |
 | `bun run test:outputs` | Run both groups of output checks against one build. |
 | `bun run typecheck` | Run the TypeScript compiler without emitting files. |
@@ -85,6 +85,36 @@ bun export-profile.ts rev5 C
 The exporter writes a single formatted JSON document to stdout. Invalid inputs exit nonzero and send diagnostics to stderr. From another project, call `bun /path/to/checkout/tools/export-profile.ts`. It resolves its inputs from the checkout.
 
 Only consolidated rules supply these downloads. Definitions include FRD and release metadata without default artifacts. Provider exports support 20x A–C with resolved indicators and Rev5 B–D with baseline controls and annual flags. Arguments are case-insensitive. The [selector](rules/profile.ts) matches type, class and provider audience within a single declaration, honors class overrides and checks the rule audience. The [control checker](rules/control-metadata.ts) compares force and annual flags against FRC-CSF-BSL and IVV-CSF-AIA.
+
+### Enriched JSON
+
+Use `--enriched` for a provider profile or the complete consolidated dataset. Each command still writes one formatted document to stdout. Definitions have no enriched variant.
+
+```sh
+bun export-profile.ts 20x A --enriched
+bun export-profile.ts rev5 C --enriched
+bun export-profile.ts consolidated --enriched
+```
+
+The [enrichment module](rules/enrichment.ts) adds an `enriched` object to each FRR rule or KSI indicator with at least one match. Each array contains sorted, unique IDs. Empty arrays and empty `enriched` objects are omitted.
+
+- `enriched.related` lists exact, standalone rule and KSI IDs from the consolidated source, excluding the record itself. A reference can point outside a provider profile without adding the cited record to it.
+- `enriched.terms` lists FRD IDs for case-insensitive, whole-word matches of terms and aliases. A definition with `common: true` contributes no matches. Overlapping terms count independently, so “accepted vulnerabilities” matches both `FRD-ACV` and `FRD-VUL`.
+
+Each statement and each string in the record’s own `notes` is searched separately. Notification notes, supporting lists and history are excluded. Provider exports use the resolved class text. The consolidated export combines matches from common text and every `varies_by_class` entry on the parent record, retaining the original overrides.
+
+For example, the generated fields for `FRR.IEC.data.all.CSO.IEC-CSO-EFI` appear together on the rule.
+
+```json
+{
+  "enriched": {
+    "related": ["IEC-CSO-DPR"],
+    "terms": ["FRD-INT", "FRD-LKY", "FRD-PAI", "FRD-PRO"]
+  }
+}
+```
+
+The enriched consolidated file preserves the source profiles and default artifacts. Its `info.meta.generated` is `true` and `info.meta.source` is `tools/export-profile.ts`. The source schema applies to the original input. Use `bun run test:outputs` to verify generated files. [Release layout](docs/releases.md#consumer-urls-and-history)
 
 ## Reports
 

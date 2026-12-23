@@ -89,8 +89,12 @@ export function build(input: Inputs, keep?: string) {
       bytes: number;
       stderr: string;
     }[] = [];
-    for (const { name, profile, supported } of input.requests) {
-      const args = profile ? [profile.framework, profile.key] : ["definitions"];
+    for (const request of input.requests) {
+      const { name, profile, supported, enriched } = request;
+      const args = profile
+        ? [profile.framework, profile.key]
+        : [enriched ? "consolidated" : "definitions"];
+      if (enriched) args.push("--enriched");
       const {
         exitCode: exit,
         stdout,
@@ -106,7 +110,7 @@ export function build(input: Inputs, keep?: string) {
         stderr: stderr.toString().trim(),
       });
       if (supported && stdout.length) {
-        readable.set(downloadName({ name, profile, supported }), stdout);
+        readable.set(downloadName(request), stdout);
         if (!input.release)
           writeFileSync(join(dir, "exports", name + ".json"), stdout);
       }

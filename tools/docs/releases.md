@@ -127,10 +127,13 @@ Each ZIP contains the following formatted and minified JSON under `fcr-$VERSION/
 - The original consolidated rules and schema, plus their `.min.json` copies.
 - The definitions export alongside the consolidated files.
 - Provider profiles for 20x Classes A–C in `20x/` and Rev5 Classes B–D in `rev5/`.
+- [Enriched copies](../README.md#enriched-json) of the consolidated rules and every provider profile under `enriched/`. The release builder includes these automatically. The schema and definitions remain shared.
+
+The enriched directory mirrors the provider directories. Add `-enriched` before `.json` or `.min.json`. For example, the consolidated copy is `enriched/fedramp-consolidated-rules-enriched.json` and the compact 20x Class A copy is `enriched/20x/fedramp-providers-20x-class-a-rules-enriched.min.json`. With six profiles the ZIP contains 16 pairs (32 files). The local build extracts the same paths.
 
 The [exporter](../export-profile.ts) validates effective class content and CTL/source agreement before generating datasets. The helper checks the rules against the accompanying schema and verifies each minified file against its original. Fixed archive metadata makes repeated builds reproducible.
 
-The publisher uses published version names to prevent rollback and checks the moving tag. It only downloads the selected release asset. Earlier ZIPs are final. To reproduce an earlier asset use the original workflow revision. The native ZIP headers differ from the old writer even when all 18 member files match.
+The publisher uses published version names to prevent rollback and checks the moving tag. It only downloads the selected release asset. Earlier ZIPs are final. To reproduce an earlier asset use the original workflow revision. The native ZIP headers differ from the old writer even when member files match.
 
 ## Diagnosing GitHub permission failures
 

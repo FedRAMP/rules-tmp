@@ -21,17 +21,28 @@ export function supplied(dir: string, source: string, contract: string) {
   });
   const definition = { info: info({}), FRD: d.FRD };
   write("exports/definitions.json", definition);
+  // This fixture has no matches, so the enriched copies have no added fields.
+  write("exports/consolidated-enriched.json", { ...d, info: info(d.info.meta.profiles) });
   for (const key of ["a", "b"]) {
     const ABC = structuredClone(d.FRR.ABC);
     ABC.info.subsets.DEF.applicability.classes = [key.toUpperCase()];
-    write("exports/20x-" + key + ".json", {
+    const profile = {
       info: info({ "20x": [key] }),
       FRR: { ABC },
       KSI: d.KSI,
-    });
+    };
+    write("exports/20x-" + key + ".json", profile);
+    write("exports/20x-" + key + "-enriched.json", profile);
   }
   const calls = requests(d, schema).map(({ name }) => {
-    const success = ["definitions", "20x-a", "20x-b"].includes(name);
+    const success = [
+      "definitions",
+      "consolidated-enriched",
+      "20x-a",
+      "20x-b",
+      "20x-a-enriched",
+      "20x-b-enriched",
+    ].includes(name);
     return {
       name,
       exit: success ? 0 : 1,

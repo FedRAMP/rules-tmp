@@ -1,5 +1,6 @@
 import { resolveClassContent } from "./rules/class-content";
 import { collectControlMetadataIssues } from "./rules/control-metadata";
+import { enrich } from "./rules/enrichment";
 import { collectProfile } from "./rules/profile";
 import { loadRulesDocument } from "./rules/load";
 import { validateSchema } from "./rules/schema-validation";
@@ -12,7 +13,8 @@ import type {
   RulesDocument,
 } from "./rules/types";
 
-const usage = "Usage: bun export-profile.ts <definitions | 20x A-C | rev5 B-D>";
+const usage =
+  "Usage: bun export-profile.ts <definitions | (20x A-C | rev5 B-D) [--enriched] | consolidated --enriched>";
 
 function scopedSubsets(
   subsets: Record<string, FrrSubsetDefinition> | undefined,
@@ -132,13 +134,25 @@ function generatedMetadata(
 }
 
 function exportProfile(args: string[]) {
-  const [type, key] = args.map((value) => value.toLowerCase());
-  if (type === "definitions" && args.length === 1) {
+  const options = args.map((value) => value.toLowerCase());
+  const flag = options.indexOf("--enriched");
+  const enriched = flag !== -1;
+  if (enriched) options.splice(flag, 1);
+  const [type, key] = options;
+  if (type === "definitions" && options.length === 1 && !enriched) {
     const { info, FRD } = loadValidatedRules();
     return { info: generatedMetadata(info, {}), FRD };
   }
+  if (type === "consolidated" && options.length === 1 && enriched) {
+    const document = loadValidatedRules();
+    const { info } = document;
+    return enrich(document, {
+      ...document,
+      info: { ...info, ...generatedMetadata(info, info.meta.profiles) },
+    });
+  }
   if (
-    args.length !== 2 ||
+    options.length !== 2 ||
     (type !== "20x" && type !== "rev5") ||
     (key !== "a" && key !== "b" && key !== "c" && key !== "d") ||
     (type === "rev5" && key === "a") ||
@@ -160,8 +174,10 @@ function exportProfile(args: string[]) {
     }),
   };
   const FRR = providerRules(document, type === "rev5" ? "Rev5" : "20x", key);
-  if (type === "rev5" && key !== "a")
-    return { info, FRR, CTL: profileControls(document, key) };
+  if (type === "rev5" && key !== "a") {
+    const profile = { info, FRR, CTL: profileControls(document, key) };
+    return enriched ? enrich(document, profile) : profile;
+  }
 
   const KSI = Object.fromEntries(
     Object.entries(document.KSI).map(([id, theme]) => [
@@ -177,7 +193,8 @@ function exportProfile(args: string[]) {
       },
     ]),
   );
-  return { info, FRR, KSI };
+  const profile = { info, FRR, KSI };
+  return enriched ? enrich(document, profile) : profile;
 }
 
 try {

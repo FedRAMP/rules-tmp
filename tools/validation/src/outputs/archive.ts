@@ -8,15 +8,12 @@ export const schemaFile = base + ".schema.json";
 export const maxArchive = 200 * 1024 * 1024;
 const maxFile = 50 * 1024 * 1024;
 
-export function downloadName({ profile }: Request) {
-  return profile
-    ? profile.framework +
-        "/fedramp-providers-" +
-        profile.framework +
-        "-class-" +
-        profile.key +
-        "-rules.json"
-    : "fedramp-definitions.json";
+export function downloadName({ profile, enriched }: Request) {
+  if (!profile && !enriched) return "fedramp-definitions.json";
+  const stem = profile
+    ? `${profile.framework}/fedramp-providers-${profile.framework}-class-${profile.key}-rules`
+    : base;
+  return enriched ? "enriched/" + stem + "-enriched.json" : stem + ".json";
 }
 
 export const compactName = (name: string) => name.slice(0, -5) + ".min.json";

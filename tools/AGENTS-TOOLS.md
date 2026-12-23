@@ -24,7 +24,7 @@ On this fork, target only `FedRAMP/rules-tmp` for GitHub actions. Verify the rem
 
 Keep reports read-only. Register new reports in [reports/index.ts](reports/index.ts), use the shared profile selector and class resolver, and add a command example. Keep independent JSON export coverage in the [output suite](validation/src/suites/outputs.ts). The profile report filters by type, class, and provider audience. A determination about a particular offering also requires its certification path and the relevant dates. [Report contracts](README.md#reports)
 
-Use `bun tools/export-profile.ts` from the repository root with `definitions`, `20x A` through `20x C`, or `rev5 B` through `rev5 D`. The exporter validates the source and emits one formatted JSON document to stdout. Preserve split release metadata, resolved rule content, and profile scope. Verify each projection against the same source revision. Callers own the filenames, minification, and publication. [Provider and definitions output](README.md#provider-profile-and-definitions-json)
+Use `bun tools/export-profile.ts` from the repository root with `definitions`, `20x A` through `20x C`, or `rev5 B` through `rev5 D`. Append `--enriched` to a provider request or use `consolidated --enriched` for [generated references and terms](README.md#enriched-json). Keep these fields out of the sources and schema. The exporter validates the source and emits one formatted JSON document to stdout. Preserve split release metadata, resolved rule content, and profile scope. Verify each projection against the same source revision. Callers own the filenames, minification, and publication. [Provider and definitions output](README.md#provider-profile-and-definitions-json)
 
 ## Changelog generation
 

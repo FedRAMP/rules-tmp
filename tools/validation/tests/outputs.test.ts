@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runOutputs } from "../src";
@@ -34,6 +34,37 @@ test("supplied outputs use the same source and generator and expose independent 
     expect(clean.completed.sort()).toEqual(clean.selected.sort());
     expect(clean.baseline.inputs.map((i) => i.sourceId)).toEqual(["config", "schema", "build"]);
     expect(clean.inputs.every((i) => i.reads === 1 && i.parses === 1)).toBe(true);
+    const enriched = "exports/20x-a-enriched.json";
+    const edited = JSON.parse(readFileSync(join(dir, enriched), "utf8"));
+    const entry = edited.FRR.ABC.data.all.DEF["ABC-DEF-ONE"];
+    entry.enriched = {};
+    entry.terms = ["FRD-ONE"];
+    write(enriched, edited);
+    const invalid = await run();
+    expect(invalid.status).toBe(1);
+    expect(invalid.findings).toMatchObject([
+      {
+        checkId: "exports.enriched",
+        recordId: "ABC-DEF-ONE",
+        at: { sourceId: enriched, pointer: "/FRR/ABC/data/all/DEF/ABC-DEF-ONE/enriched" },
+        expected: "(absent)",
+        actual: {},
+      },
+      {
+        checkId: "exports.enriched",
+        recordId: "ABC-DEF-ONE",
+        at: { sourceId: enriched, pointer: "/FRR/ABC/data/all/DEF/ABC-DEF-ONE/terms" },
+        expected: "(absent)",
+        actual: ["FRD-ONE"],
+      },
+    ]);
+    rmSync(join(dir, enriched));
+    const incomplete = await run();
+    expect(incomplete.status).toBe(2);
+    expect(incomplete.unavailable.map((r) => r.checkId)).toEqual(["exports.enriched"]);
+    delete entry.enriched;
+    delete entry.terms;
+    write(enriched, edited);
     write("exports/definitions.json", { ...definition, KSI: {} });
     write("exports/extra.json", {});
     const rejected = evidence.calls.find((c) => c.exit === 1)!;

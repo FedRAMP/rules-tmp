@@ -4,6 +4,7 @@ import { requests, expected, projectionNumbers, type Profile } from "../src/outp
 import { parse } from "../src/core/json";
 import { recordsFor } from "../src/fedramp/records";
 import { differences } from "../src/outputs/compare";
+import { expectedEnriched } from "../src/outputs/enrichment";
 
 const a: Profile = { frameworks: ["20x", "rev5"], framework: "20x", type: "20x", key: "a" };
 const b: Profile = { frameworks: ["20x", "rev5"], framework: "rev5", type: "Rev5", key: "b" };
@@ -21,8 +22,12 @@ test("the source alone selects downloads, including upper-case class names", () 
     "definitions",
     "20x-a",
     "20x-d",
+    "consolidated-enriched",
+    "20x-a-enriched",
+    "20x-d-enriched",
   ]);
   expect(list.find((r) => r.name === "rev5-b")?.supported).toBe(false);
+  expect(list.find((r) => r.name === "rev5-b-enriched")?.supported).toBe(false);
 });
 
 test("do not borrow another declaration's class, paths, type or audience", () => {
@@ -119,6 +124,70 @@ test("downloads preserve ordered notes and replace the entire list for a class",
       expect(entry).not.toHaveProperty("note");
     }
   }
+});
+
+test("enrichment uses the full index and only the text included in the projection", () => {
+  const d = document();
+  Object.assign(d.FRD.data.all["FRD-ONE"], { term: "Delivery Term", alts: ["A+B"] });
+  Object.assign(d.FRD.data, {
+    "20x": { "FRD-TWO": { term: "Term", alts: ["terms"] } },
+    rev5: { "FRD-ALL": { term: "Act", alts: ["providers"], common: true } },
+  });
+  Object.assign(d.FRR.ABC.data.all.DEF["ABC-DEF-ONE"], {
+    statement: "Providers MUST act on a delivery term. See KSI-ABC-ONE.",
+    notes: ["TERMS, Term. ABC-DEF-ONE."],
+    varies_by_class: {
+      a: { statement: "A+B, see FRC-CSF-BSL.", notes: ["laterms", "Terminated"] },
+    },
+  });
+  Object.assign(d.KSI.ABC.indicators["KSI-ABC-ONE"], {
+    notes: ["ABC-DEF-ONE", "ABC-DEF-ONE"],
+    varies_by_class: { b: { notes: ["A+B.", "KSI-ABC-ONE"] } },
+  });
+  const records = index(d);
+  const read = (profile?: Profile) => {
+    const out = JSON.parse(JSON.stringify(expectedEnriched(records, profile)));
+    return {
+      rule: out.FRR.ABC.data.all.DEF["ABC-DEF-ONE"],
+      ksi: out.KSI.ABC.indicators["KSI-ABC-ONE"],
+    };
+  };
+  const all = read();
+  expect(all.rule.enriched).toEqual({
+    related: ["FRC-CSF-BSL", "KSI-ABC-ONE"],
+    terms: ["FRD-ONE", "FRD-TWO"],
+  });
+  expect(all.ksi.enriched).toEqual({ related: ["ABC-DEF-ONE"], terms: ["FRD-ONE"] });
+  const first = read(a);
+  expect(first.rule.enriched).toEqual({ related: ["FRC-CSF-BSL"], terms: ["FRD-ONE"] });
+  expect(first.ksi.enriched).toEqual({ related: ["ABC-DEF-ONE"] });
+  const second = read({ ...a, key: "b" });
+  expect(second.rule.enriched).toEqual({ related: ["KSI-ABC-ONE"], terms: ["FRD-ONE", "FRD-TWO"] });
+  expect(second.ksi.enriched).toEqual({ terms: ["FRD-ONE"] });
+  const plain = expected(records, a);
+  const wanted = expectedEnriched(records, a);
+  const edited = JSON.parse(JSON.stringify(wanted));
+  const entry = edited.FRR.ABC.data.all.DEF["ABC-DEF-ONE"];
+  delete entry.enriched.terms;
+  entry.enriched.related[0] = "KSI-ABC-ONE";
+  expect(differences(wanted, index(edited).source)).toMatchObject([
+    {
+      code: "changed",
+      recordId: "ABC-DEF-ONE",
+      expected: "FRC-CSF-BSL",
+      actual: "KSI-ABC-ONE",
+      at: { pointer: "/FRR/ABC/data/all/DEF/ABC-DEF-ONE/enriched/related/0" },
+    },
+    {
+      code: "missing",
+      recordId: "ABC-DEF-ONE",
+      expected: ["FRD-ONE"],
+      actual: "(absent)",
+      at: { pointer: "/FRR/ABC/data/all/DEF/ABC-DEF-ONE/enriched/terms" },
+    },
+  ]);
+  expect(plain).toEqual(expected(records, a));
+  expect(records.source.value).toEqual(JSON.parse(JSON.stringify(d)));
 });
 
 test("controls follow the baseline even if a MUST filter disagrees", () => {

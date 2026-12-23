@@ -159,8 +159,12 @@ orders numeric versions first, then dated history by date and sequence.
 Read short names from object keys, such as `FRD`, `AFC` in `FRR.AFC` and
 `IAM` in `KSI.IAM`. The schema rejects `short_name`, document and theme
 `status`, and theme `id`. Indicator IDs remain the keys under `indicators`.
-FRR rules and KSI indicators no longer store `terms` arrays. FRR rules also
-omit `related` arrays. Consult FRD for definitions and the text for citations.
+The [enriched exports](tools/README.md#enriched-json) add an optional `enriched`
+object to FRR rules and KSI indicators. Its `related` and `terms` arrays come
+from statements and notes. The source and standard exports omit this object.
+Use the matching consolidated file to look up
+referenced rules outside a provider profile and the matching definitions file
+to look up FRD IDs. A citation alone does not establish applicability.
 
 FRD definitions accept an optional boolean `common` in place of `do_not_link`
 and `ignore_in_terms`. Set `common` to `true` for a term so common that it
@@ -212,7 +216,7 @@ For release names, join `info.meta.baseline` and the two-digit `info.version` wi
 For example, `"CR26"` and `"33"` identify release `CR26.v33`.
 
 Build offline from `tools/` with `bun run release:build --out "$(mktemp -d)/release"` or choose a fresh destination. The manual **Release FedRAMP Consolidated Rules** workflow on this branch is locked to the rules-tmp test fork. Use only the consolidated source for releases and exports. Other datasets are available separately by direct commit link.
-The release ZIP includes the consolidated rules and schema, definitions, and provider profiles in formatted and minified JSON. The `2026` tag follows the newest published release.
+The release ZIP includes the consolidated rules and schema, definitions, and provider profiles in formatted and minified JSON. The `enriched/` directory contains additional formatted and minified copies of the consolidated rules and each provider profile. The `2026` tag follows the newest published release.
 
 See [the release guide](tools/docs/releases.md) for previewing, publishing,
 consumer URL patterns, setup, and recovery. Commits alone do not publish releases.
