@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   prepare:
+    if: ${{ github.repository == 'FedRAMP/rules-tmp' && github.repository_id == '1508746336' }}
     name: Prepare Rules Release
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -88,7 +89,7 @@ jobs:
   publish:
     name: Publish Rules Release and Update Tags
     needs: [prepare, verify]
-    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    if: ${{ github.repository == 'FedRAMP/rules-tmp' && github.repository_id == '1508746336' && !inputs.dry_run && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
