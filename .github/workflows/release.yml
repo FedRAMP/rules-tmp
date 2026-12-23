@@ -72,7 +72,7 @@ jobs:
         with:
           artifact-id: ${{ needs.prepare.outputs.candidate }}
           digest: ${{ needs.prepare.outputs.digest }}
-      - name: Verify exports and release against the prepared ZIP
+      - name: Validate all consolidated rules and verify the prepared ZIP
         uses: ./.github/actions/run-check
         with:
           command: test:outputs

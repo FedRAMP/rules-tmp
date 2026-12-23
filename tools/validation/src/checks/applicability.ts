@@ -76,7 +76,35 @@ export const applicability: RecordCheck = ({ source, rules }) => {
     const exclusions: Location[] = [];
     for (const variant of rule.variants) {
       const name = variant.id.toUpperCase();
-      if (!inherited.includes(name)) continue;
+      const flag = variant.fields.applicable;
+      const extra = Object.keys(variant.fields).filter((key) => key !== "applicable");
+      if (flag === false && extra.length)
+        issues.push({
+          code: "excluded-override",
+          severity: "error",
+          at: source.at(variant.pointer),
+          actual: extra,
+          expected: ["applicable"],
+          message: rule.id + " excludes Class " + name + " but also overrides its content.",
+          correction: "Keep only the exclusion or correct the intended class membership.",
+        });
+      if (!inherited.includes(name)) {
+        // Malformed or missing declarations already have their own diagnostics.
+        if (flag !== true && choices.length && choices.every((c) => c.classListKnown))
+          issues.push({
+            code: "orphaned-override",
+            severity: "error",
+            at: source.at(variant.pointer),
+            actual: name,
+            expected: inherited,
+            related: choices.map((c) =>
+              source.at(c.declaration.pointer + "/applicability/classes"),
+            ),
+            message: rule.id + " has an override for Class " + name + " outside its subset.",
+            correction: "Remove the unused entry or explicitly include this class if intended.",
+          });
+        continue;
+      }
       const at = source.at(variant.pointer + "/applicable");
       if (
         variant.fields.applicable === false &&

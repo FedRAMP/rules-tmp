@@ -4,6 +4,7 @@ import "./runner.test";
 import "./render.test";
 import "./portability.test";
 import "./identity.test";
+import "./source.test";
 import "./applicability.test";
 import "./content.test";
 import "./force.test";

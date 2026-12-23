@@ -4,8 +4,20 @@ import { fields } from "../fedramp/records";
 import { prose } from "./text";
 
 // 11B, E, F. Flow endpoints and resource titles require a target only.
-const named =
-  /^\/FRR\/[^/]+\/data\/[^/]+\/[^/]+\/[^/]+\/(?:varies_by_class\/[^/]+\/)?(?:statement|notes\/\d+|following_information(?:_bullets)?\/\d+|notification\/\d+\/(?:target|name|notes\/\d+))$/;
+// Validation and display-name repairs consume the same mention stream.
+function named(pointer: string) {
+  if (/^\/FRD\/data\/[^/]+\/[^/]+\/(?:definition|notes\/\d+)$/.test(pointer)) return true;
+  const content = pointer.replace(
+    /^\/(?:FRR\/[^/]+\/data\/[^/]+\/[^/]+|KSI\/[^/]+\/indicators)\/[^/]+\/(?:varies_by_class\/[^/]+\/)?/,
+    "",
+  );
+  return (
+    content !== pointer &&
+    /^(?:statement|notes\/\d+|following_information(?:_bullets)?\/\d+|notification\/\d+\/(?:target|name|notes\/\d+))$/.test(
+      content,
+    )
+  );
+}
 
 // A second title can be leftover text. An explicit class list or prose
 // condition following a name can be a separate qualification.
@@ -39,7 +51,7 @@ export function citationMentions(schema: unknown) {
     for (const { pointer, value } of local.source.strings) {
       if (/\/(?:updated|reference_url_web_name)(?:\/|$)/.test(pointer)) continue;
       if (!value.includes("-")) continue;
-      const needsName = named.test(pointer);
+      const needsName = named(pointer);
       const masked = needsName ? prose(value) : "";
       for (const match of value.matchAll(ids)) {
         const id = match[0];

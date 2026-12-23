@@ -71,10 +71,10 @@ function sourceRule(name: string, b: string[], c: string[], d: string[]) {
   };
 }
 
-function processInfo() {
+function processInfo(web_name: string) {
   return {
     name: "Controls",
-    web_name: "controls",
+    web_name,
     purpose: "Control lists.",
     effective: {},
     rev5: {
@@ -101,11 +101,11 @@ export function rev5() {
   return {
     FRR: {
       FRC: {
-        info: processInfo(),
+        info: processInfo("baseline"),
         data: { rev5: { CSF: { "FRC-CSF-BSL": required } } },
       },
       IVV: {
-        info: processInfo(),
+        info: processInfo("annual"),
         data: { rev5: { CSF: { "IVV-CSF-AIA": annual } } },
       },
     },
@@ -132,7 +132,7 @@ export function rev5() {
   };
 }
 
-export function document() {
+export function document(overlay = false) {
   const controls = rev5();
   return structuredClone({
     info: {
@@ -143,12 +143,13 @@ export function document() {
       meta: {
         generated: false,
         baseline: "Example",
+        overlay: overlay || undefined,
         source: "local",
         profiles: { "20x": ["a", "b"] },
       },
     },
     FRD: {
-      info: { ...header, effective: {} },
+      info: { ...header, web_name: "definitions", effective: {} },
       data: {
         all: {
           "FRD-ONE": {

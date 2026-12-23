@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -eu
-dir="$RUNNER_TEMP/validation-report"
-mkdir "$dir"
+dir=$(mktemp -d "$RUNNER_TEMP/validation-report.XXXXXXXX")
 cmd=(bun run --silent "$COMMAND")
 code=0
 case "$COMMAND" in
@@ -18,6 +17,9 @@ case "$COMMAND" in
   *) echo "Unknown check command" >&2; exit 2 ;;
 esac
 echo "$code" > "$dir/status"
+if [[ -n ${GITHUB_OUTPUT:-} ]]; then
+  echo "report=${dir##*/}" >> "$GITHUB_OUTPUT"
+fi
 # Data and test diagnostics may themselves contain workflow commands.
 marker=$(bun --no-install --no-env-file -e 'console.log(crypto.randomUUID())')
 echo "::stop-commands::$marker"

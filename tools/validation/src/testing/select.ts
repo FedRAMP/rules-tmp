@@ -25,9 +25,22 @@ function targets(records: Records, schema: unknown, base?: Records) {
   add("document", "");
   if (has("/info/version")) add("metadata", "/info");
   if (has("/FRD/info")) add("definition-header", "/FRD/info");
+  const slug = get(root, "/FRD/info/web_name");
+  const process = Object.keys(fields(fields(root).FRR))[0];
+  if (slug && process) add("web-name-pair", child("/FRR", process) + "/info", { slug });
   const uniqueRule = rules.find(
     (r) => typeof r.fields.name === "string" && records.names.get(r.fields.name)?.length === 1,
   );
+  if (uniqueRule) {
+    for (const d of definitions) add("definition-citation", d.pointer, { id: uniqueRule.id });
+    for (const item of indicators) add("indicator-citation", item.pointer, { id: uniqueRule.id });
+  }
+  for (const theme of Object.keys(fields(fields(root).KSI))) {
+    const pointer = child("/KSI", theme) + "/indicators";
+    const keys = Object.keys(fields(get(root, pointer)));
+    if (keys.length > 1 && keys.every((key, i) => !i || keys[i - 1]! < key))
+      add("sorted-indicators", pointer, { key: keys[0] });
+  }
   for (const [i, d] of definitions.entries()) {
     if (typeof d.fields.term !== "string") continue;
     add("definition", d.pointer);
@@ -103,7 +116,10 @@ function targets(records: Records, schema: unknown, base?: Records) {
         if (!dims.classes.length && !f.timeframe_type) add("independent-untimed", p, common);
         if (dims.classes.length && !f.timeframe_type) {
           add("untimed", p, common);
-          if (dims.classes.includes("A")) add("includes-a", p);
+          if (dims.classes.includes("A")) {
+            add("includes-a", p);
+            if (dims.classes.length > 1) add("excludable-a", p);
+          }
         }
       }
       for (const v of variants) {

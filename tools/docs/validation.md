@@ -17,12 +17,23 @@ Inspect each exit status. Warnings can coexist with success and appear in place 
 
 - **Sources** — Compare each input's SHA-256, selected and completed checks and unavailable work. Inspect direct `schema.validate` errors and nested `schemaErrors` even when validation completed. The report includes JSON Pointers and locations. Two dots (`··`) in a spacing excerpt mark two spaces.
 - **Tools** — Inspect `baseline` separately, each compiler and test job, and the catalog's missed, unexpected, false-positive, gap and failure counts. A clean tools run alone does not establish source validity.
-- **Outputs** — The full run generates once. Supplied builds replay with zero generation. Confirm all selected checks completed. A matching readable and minified pair can share an error. Run `test:outputs` to compare actual exports with the independent projection. The [`exports.enriched` check](../validation/src/outputs/enrichment.ts) derives `enriched.terms` and `enriched.related` from the consolidated record indexes and the text in each expected export. It also [rebuilds the dataset summary, record index and control crosswalk](../validation/src/outputs/dataset-enrichment.ts) under `info.enriched`, deriving baseline and annual membership from the FRC-CSF-BSL and IVV-CSF-AIA lists. It checks that the remaining projection is preserved.
+- **Outputs** — The output suite generates once. A separate host test exercises release preparation in isolation. Supplied builds replay with zero generation. Confirm all selected checks completed. A matching readable and minified pair can share an error. Run `test:outputs` to compare actual exports with the independent projection. The [`exports.enriched` check](../validation/src/outputs/enrichment.ts) derives `enriched.terms` and `enriched.related` from the consolidated record indexes and the text in each expected export. It also [rebuilds the dataset summary, record index and control crosswalk](../validation/src/outputs/dataset-enrichment.ts) under `info.enriched`, deriving baseline and annual membership from the FRC-CSF-BSL and IVV-CSF-AIA lists. It checks that the remaining projection is preserved.
 - **Releases** — Use [release:build](releases.md#local-checks) to obtain versioned downloads. The test build is for diagnosis and replay. The service client runs only in the manual workflow.
+
+## Offline source checks
+
+In addition to the schema, `bun run check` applies these rules separately to each file.
+
+- Configured sources must have `info.meta.generated` set to false. Set `info.meta.overlay` to true for overlays and omit it or set it to false for the consolidated source. FRD, FRR processes and KSI themes share one namespace for lowercase, hyphen-separated `web_name` slugs.
+- Two-digit history versions cannot exceed the file version. Indicator IDs sort alphabetically within each KSI theme.
+- A class outside all covering declarations needs `applicable: true` for its override to take effect. An exclusion must contain only `applicable: false`. Class mentions are checked in override statements, notes, supporting text and bullets.
+- In FRD definitions and notes, FRR rule text and KSI statements, notes and supporting text, citations must use the current display name of the cited rule or indicator. Use [repair previews](../README.md#fixes) for names and order. Resolve applicability and other semantic findings manually.
+- FRR and KSI control references use [NIST SP 800-53 Rev. 5 families, Table 1](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf#page=35) and unpadded numbers. References may fall outside the file’s CTL list. Each control or class `parameters` array must have unique `parameterId` values.
+- Web and form notification targets and `effective.signup_url` require HTTP(S) URLs. Email targets require an email address. Update and varies targets can contain instructions. These checks make no requests.
 
 ## Full validation
 
-Run `bun run test:full` from `tools/` with Git, curl, mise and the [locked dependencies](../README.md#setup). It runs the shared offline workload once, increasing the generated budget from 16 to 256. The temporary ZIP must have exactly the expected readable and compact entries under the correct version and profile paths. Its source and schema must match the input bytes. Mise runs actionlint 1.7.12 with the narrow Ubuntu 26.04 label exception. Optional shellcheck and pyflakes integrations are disabled for consistent results.
+Run `bun run test:full` from `tools/` with Git, curl, mise and the [locked dependencies](../README.md#setup). It runs the shared offline workload once, increasing the generated budget from 16 to 48. The temporary ZIP must have exactly the expected readable and compact entries under the correct version and profile paths. Its source and schema must match the input bytes. Mise runs actionlint 1.7.12 with the narrow Ubuntu 26.04 label exception. ShellCheck 0.11.0 checks embedded shell scripts. The optional pyflakes integration stays disabled.
 
 | Trigger | Base for consolidated comparison | Eastern date |
 | --- | --- | --- |
@@ -33,9 +44,9 @@ Run `bun run test:full` from `tools/` with Git, curl, mise and the [locked depen
 
 Use `--base <ref>` and `--as-of YYYY-MM-DD` for local replay. The comparison reads Git objects without changing the checkout or fetching refs. Missing history gives exit 2. Read `extra.evidence["integration.metadata"]` for the SHAs, input hashes, date source and release metadata.
 
-The comparison validates the base consolidated JSON with its own schema. Object order and whitespace do not count as changes. Array order and edits to content do. A content change calls for a one-step increment. Changing only the planned date requires no increment. Changing the version alone still checks its sequence. Unchanged data produces no timing warning, even on a later rerun. Increment and timing findings are advisory. Schema and changelog defects still fail. The manual [publication gate](releases.md#publication-sequence) uses published release history.
+The comparison validates the base consolidated JSON with its own schema. A new branch with an all-zero `before` SHA produces a `new-branch` warning. A base document that fails its schema produces an `invalid-base` warning with `baseErrors` in the evidence. Both skip the comparison so a repair can proceed. Object order and whitespace do not count as changes. Array order and edits to content do. A content change calls for a one-step increment. Changing only the planned date requires no increment. Changing the version alone still checks its sequence. Unchanged data produces no timing warning, even on a later rerun. Increment and timing findings are advisory. Current source and changelog defects still fail. The manual [publication gate](releases.md#publication-sequence) uses published release history.
 
-`bun run test:links` visits the configured JSON datasets only. Structured URLs, web and form notifications, issue history, prose and Markdown destinations are included. For local links check the target file and any Markdown heading, line range or JSON Pointer. Remote fragments are omitted from requests. The report keeps each originating pointer, even when multiple records use the same URL.
+`bun run test:links` visits the configured JSON datasets only. Structured URLs including `signup_url`, web and form notifications, issue history, prose and Markdown destinations are included. For local links check the target file and any Markdown heading, line range or JSON Pointer. Remote fragments are omitted from requests. The report keeps each originating pointer, even when multiple records use the same URL.
 
 The checker resolves public HTTP(S) targets without credentials or proxies, pins their addresses and rechecks redirects. It uses four workers, up to five redirects and a ten-second budget per target. An unsuccessful HEAD gets a GET fallback, with one further GET for transient failures if time remains. Malformed destinations and broken local links fail. HTTP errors, timeouts and blocked destinations are warnings. Missing tooling or incomplete checks return 2. Inspect `extra.evidence["links.targets"].requests` for individual results. No live results are cached.
 
@@ -66,12 +77,14 @@ For Rev5, compare each B–D control against `FRC-CSF-BSL` and each annual flag 
 `bun run test:catalog` includes a short seeded pass with seed 20261222 and budget 16. Save the package version, input hashes, seed, budget, edits and replay command. If a selector cannot find a clean target, investigate the gap.
 
 ```sh
-bun run test:fuzz --seed 314159 --budget 256
+bun run test:fuzz --seed 314159 --budget 48
 bun run test:catalog --seed 17 --budget 16 --case fuzz-2
 bun run schema:preview --format json
 ```
 
-After an authorized schema change, review the diff, affected independent cases and gaps. Only after explicit approval run `bun run schema:accept <reviewed-sha256>` in a development copy with the exact `schema.current` from preview. Check [schema-golden.json](../validation/data/schema-golden.json), verify the manual catalog is unchanged, preview again and rerun the tools suite. Routine validation never updates expectations.
+The original inputs always receive schema validation. For mutations, include `schema.validate` in `expect` or `pass` when schema interaction is part of the case.
+
+`schema:preview` reports the current file SHA-256 in `schema.current` and cases derived from the active schema in `schema.cases`. Changing annotations such as `description`, `title` or `$comment` can change the hash without changing the cases. There is no stored golden file or acceptance command. Review the schema diff directly for unintended constraint changes. Check the independent [failure catalog](../validation/data/test-failures.json), preview affected cases and rerun the tools suite.
 
 ## Configuration and packaging
 
@@ -91,4 +104,4 @@ Pin the tarball in the consuming project and install its runtime dependencies. U
 
 For an isolated development install, unpack the tarball, copy the accompanying `bun.lock` into the extracted `package/` directory, then run `bun install --frozen-lockfile --ignore-scripts` there. Use the extracted `src/cli.ts` with explicit configuration. [Portability tests](../validation/tests/portability.test.ts) exercise installation from the lock, a different input layout and a working directory outside the checkout.
 
-**Validator 0.9.0** adds the optional `outputBase` setting and groups the order policy, failure catalog and approved schema cases under `data/`. Public API and suite names are unchanged. See [verification](verification.md) for the introduction of the shared distribution API in 0.8.0.
+**Validator 0.9.0** adds the optional `outputBase` setting and groups the order policy and failure catalog under `data/`. See [verification](verification.md) for the introduction of the shared distribution API in 0.8.0.

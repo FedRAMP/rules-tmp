@@ -278,6 +278,10 @@ test("clean, real and edited inputs agree across repository and installed API an
         "json.parse",
         "json.duplicate-key",
         "schema.validate",
+        "fedramp.source-metadata",
+        "fedramp.web-names",
+        "fedramp.destinations",
+        "fedramp.control-references",
         "fedramp.id-placement",
         "fedramp.unique-ids",
         "fedramp.unique-names",
@@ -448,9 +452,11 @@ test("clean, real and edited inputs agree across repository and installed API an
     expect(readFileSync(copies[index + 2]!, "utf8")).toBe(modified.text);
     // Preserve a positive proof even when new checks expose existing errors.
     const cleanConfig = join(root, "clean-config.json");
-    const clean = await pretty(document());
+    const main = await pretty(document());
+    const pilot = await pretty(document(true));
     const cleanSources = configured.map((s, i) => {
       const path = join(root, `clean-${i}.json`);
+      const clean = s.role === "overlay" ? pilot : main;
       writeFileSync(path, clean);
       writeFileSync(copies[i + 2]!, clean);
       return { ...s, path };

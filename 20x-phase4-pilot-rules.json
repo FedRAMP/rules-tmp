@@ -733,9 +733,9 @@
       "name": "Identity and Access Management",
       "web_name": "identity-and-access-management",
       "indicators": {
-        "KSI-IAM-MST": {
-          "name": "Monitoring Suitability",
-          "statement": "Privileged and high risk information resources have their access, privileges, suitability, and activities persistently reviewed and evaluated.",
+        "KSI-IAM-MPI": {
+          "name": "Managing Personnel Identities",
+          "statement": "The background and identity of personnel is persistently verified and validated, based on their privileges and assigned roles.",
           "controls": [],
           "updated": [
             {
@@ -758,9 +758,9 @@
             }
           }
         },
-        "KSI-IAM-MPI": {
-          "name": "Managing Personnel Identities",
-          "statement": "The background and identity of personnel is persistently verified and validated, based on their privileges and assigned roles.",
+        "KSI-IAM-MST": {
+          "name": "Monitoring Suitability",
+          "statement": "Privileged and high risk information resources have their access, privileges, suitability, and activities persistently reviewed and evaluated.",
           "controls": [],
           "updated": [
             {
@@ -814,9 +814,9 @@
             }
           }
         },
-        "KSI-PIY-RFP": {
-          "name": "Reviewing Foreign Persons",
-          "statement": "Foreign persons able to direct or decide matters affecting the cloud service offering are persistently reviewed.",
+        "KSI-PIY-MFD": {
+          "name": "Maintaining FOCI Determinations or Mitigations",
+          "statement": "Foreign ownership, control, or influence determinations and/or mitigation agreements, issued by U.S. government agencies covering the entity that operates the cloud service offering, are persistently reviewed and maintained.",
           "controls": [],
           "updated": [
             {
@@ -864,9 +864,9 @@
             }
           }
         },
-        "KSI-PIY-MFD": {
-          "name": "Maintaining FOCI Determinations or Mitigations",
-          "statement": "Foreign ownership, control, or influence determinations and/or mitigation agreements, issued by U.S. government agencies covering the entity that operates the cloud service offering, are persistently reviewed and maintained.",
+        "KSI-PIY-RFP": {
+          "name": "Reviewing Foreign Persons",
+          "statement": "Foreign persons able to direct or decide matters affecting the cloud service offering are persistently reviewed.",
           "controls": [],
           "updated": [
             {

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { strictJSON } from "fedramp-rules-validation/distribution";
-import { comparison, compareMetadata } from "../integration";
+import { comparison, compareBase, compareMetadata } from "../integration";
 import { requirePublicationVersion } from "../versions";
 
 const head = "a".repeat(40);
@@ -34,8 +34,17 @@ test("merge and multi-commit push comparisons use event SHAs and stable Eastern 
   };
   expect(comparison(git, {}, push)).toMatchObject({ base, head, date: "2026-07-07" });
   expect(() => comparison(git, {}, { ...event, sha: base })).toThrow("Checkout");
+  const created = { ...push, payload: { ...push.payload, before: "0".repeat(40) } };
+  const context = comparison(git, {}, created);
+  expect(context.base).toBeNull();
+  expect(comparison(git, { base: "previous" }, created).base).toBe(base);
+  expect(
+    compareBase(context, source(), () => {
+      throw new Error("No prior revision");
+    }),
+  ).toMatchObject({ previous: undefined, issues: [{ code: "new-branch", severity: "warning" }] });
   expect(() =>
-    comparison(git, {}, { ...push, payload: { after: head, before: "0".repeat(40) } }),
+    comparison(git, {}, { ...push, payload: { ...push.payload, before: "0" } }),
   ).toThrow();
 });
 
@@ -118,4 +127,29 @@ test("publication advances one published version, with verified retries and late
     expect(() => check(next, true)).toThrow("CR26.v35");
   expect(() => requirePublicationVersion("CR26.v01", [], false)).toThrow();
   expect(() => requirePublicationVersion("CR26.v00", [release("CR26.v99")], false)).toThrow();
+});
+
+test("an invalid base warns without trusting its values or swallowing missing history", () => {
+  const ctx = comparison(git, {});
+  const current = source();
+  const result = compareBase(ctx, current, (_, name) =>
+    Buffer.from(
+      name.startsWith("schemas/")
+        ? '{"type":"object","properties":{"info":{}},"required":["info"]}'
+        : "{}",
+    ),
+  );
+  expect(result).toMatchObject({
+    base,
+    previous: undefined,
+    changed: undefined,
+    actual: { version: "CR26.v34" },
+    issues: [{ code: "invalid-base", severity: "warning" }],
+    baseErrors: [{ code: "required" }],
+  });
+  expect(() =>
+    compareBase(ctx, current, () => {
+      throw new Error("missing object");
+    }),
+  ).toThrow("missing object");
 });

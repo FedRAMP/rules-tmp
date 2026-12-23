@@ -13,7 +13,7 @@ function destinations(source: Snapshot) {
     const at = source.at(pointer);
     const method = pointer.endsWith("/target") && methods.get(pointer.slice(0, -6) + "method");
     if (
-      /\/(?:reference_url|referenceurl|url|issue)$/.test(pointer) ||
+      /\/(?:reference_url|referenceurl|url|issue|signup_url)$/.test(pointer) ||
       pointer === "/info/meta/source" ||
       method === "web" ||
       method === "form"

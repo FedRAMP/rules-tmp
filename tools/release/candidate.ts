@@ -41,6 +41,7 @@ function inputs() {
     rulesConfig,
     "tools/tsconfig.json",
     "tools/validation/tsconfig.json",
+    "tools/validation/data/order-config.json",
     "tools/package.json",
     "tools/validation/package.json",
     "tools/bun.lock",
@@ -61,19 +62,22 @@ function inputs() {
   }
   const hashes = Object.fromEntries(paths.sort().map((name) => [name, sha(read(project, name))]));
   // Bind only configuration and history used to produce this distribution.
-  const { schema, sources } = strictJSON(configName, read(project, configName)).value as {
+  const { schema, ordering, sources } = strictJSON(configName, read(project, configName)).value as {
     schema: string;
+    ordering: string;
     sources: { id: string; role: string; path: string }[];
   };
   const selected = sources.filter((s) => s.role === "consolidated");
   if (
+    resolve(project, "tools/configs", ordering) !==
+      join(project, "tools/validation/data/order-config.json") ||
     selected.length !== 1 ||
     selected[0]!.id !== "consolidated" ||
     resolve(project, "tools/configs", selected[0]!.path) !== join(project, rulesFile) ||
     resolve(project, "tools/configs", schema) !== join(project, "schemas", schemaFile)
   )
     throw new Error("Validation configuration does not match the release inputs.");
-  hashes[configName] = sha(JSON.stringify({ schema, sources: selected }));
+  hashes[configName] = sha(JSON.stringify({ schema, ordering, sources: selected }));
   const bytes = read(project, rulesFile);
   hashes[rulesFile] = sha(bytes);
   const source = strictJSON(rulesFile, bytes);

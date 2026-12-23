@@ -11,7 +11,7 @@ Start here for local commands. Read the [maintenance instructions](AGENTS-TOOLS.
 
 ## Setup
 
-Use a Git clone for the full suite. Source archives exclude separately distributed datasets. From the repository root use the Bun version in [mise.toml](../mise.toml).
+Use a Git clone for the full suite. The tools and validator require Bun 1.5.0 or later. Source archives exclude separately distributed datasets. From the repository root use the Bun version in [mise.toml](../mise.toml).
 
 ```sh
 mise install
@@ -45,17 +45,18 @@ Use `bun run test:all` for offline work and `bun run test:full` to reproduce the
 | Command | Scope |
 | --- | --- |
 | `bun run check` (also `check:rules`) | Check the configured consolidated source, then the pilot-specific overlay. Validate schema, semantics, citations, controls, history, ID order and formatting. |
+| `bun run test:unit` | Run local Bun tests without the integration and portability files, typechecks or aggregate suite entry points. |
 | `bun run test:tools` | Typecheck both projects, run the explicit tests and packed consumer, catalog and short seeded pass. The source result remains separately visible. |
 | `bun run test:exports` | Check definitions, provider profiles, enriched exports and unsupported requests. |
 | `bun run test:release` | Check consolidated changelog, source agreement, pending versions and readable/compact JSON pairs. |
-| `bun run test:outputs` | Run both groups of output checks against one build. |
+| `bun run test:outputs` | Run every consolidated source check and both groups of output checks against one build. |
 | `bun run typecheck` | Run the TypeScript compiler without emitting files. |
-| `bun run test:all` (also `bun run test`) | Run both explicit test suites and all offline checks with one source session and one temporary build. |
-| `bun run test:full` | Include the offline workload, 256 generated cases, complete ZIP inventory, Git comparison, live links and workflow lint. |
+| `bun run test:all` (also `bun run test`) | Run both explicit suites and all offline checks. Output checks share a temporary build. The host tests use a separate disposable release candidate. |
+| `bun run test:full` | Include the offline workload, 48 generated cases, complete ZIP inventory, Git comparison, live links and workflow lint. |
 | `bun run test:integration` | Check sources and compare consolidated content, version and planned date with a Git revision. |
 | `bun run test:links` | Check sources and inspect links in both datasets. This sends unauthenticated HTTP requests to public addresses. |
 
-For [full validation](docs/validation.md#full-validation) use a Git clone with main history, mise and curl on PATH. Mise resolves actionlint 1.7.12 on the first full run. The two focused commands run just the indicated extra checks alongside the source checks.
+For [full validation](docs/validation.md#full-validation) use a Git clone with main history, mise and curl on PATH. `mise install` provides actionlint 1.7.12 and ShellCheck 0.11.0. The two focused commands run just the indicated extra checks alongside the source checks.
 
 ```sh
 bun run test:full
@@ -163,7 +164,7 @@ The overall report counts processes, populated subsets, rules, indicators and co
 
 Use the current file's `info.version` for each new `updated` entry. Combine changes into one comment per version, preserve links and keep the newest entries first. Modern two-digit versions sort numerically, followed by dated history by date and sequence. Review identifiers whose order cannot be determined. Only the maintainer increments the version.
 
-The [history check](validation/src/checks/history.ts) checks duplicate versions and ordering. The schema governs accepted identifiers. For dates, use the [dataset and release lookup](../README.md#update-history). A legacy identifier can establish ordering without establishing the date a particular change was made. Use the [changelog instructions](AGENTS-TOOLS.md#changelog-generation) when comparing revisions.
+The [history check](validation/src/checks/history.ts) checks duplicate versions, ordering and two-digit versions later than the file’s `info.version`. The schema governs accepted identifiers. For dates, use the [dataset and release lookup](../README.md#update-history). A legacy identifier can establish ordering without establishing the date a particular change was made. Use the [changelog instructions](AGENTS-TOOLS.md#changelog-generation) when comparing revisions.
 
 ## Fixes
 
@@ -190,10 +191,10 @@ bun run repair all --config "$work/copies/config.json" --source consolidated --o
 
 The standalone `rules-check repair` command previews by default. Add `--interactive` to ask before writing. The TypeScript `runRepairs` API and `--format json` preview changes unless you request a separate output directory.
 
-Review unresolved cases, history and live citation impacts before adopting any edits. Citation IDs require manual review. The shared plan leaves titles and audiences alone. Run `bun run check` after applying repairs.
+Ordering includes KSI indicator IDs within each theme. Display-name repairs cover citations in definitions, rules and indicators. Review unresolved cases, history and live citation impacts before adopting any edits. Citation IDs require manual review. The shared plan leaves titles and audiences alone. Run `bun run check` after applying repairs.
 
 ## Git hooks and CI
 
 There is no repository hook to install. Use `git config --show-origin --get core.hooksPath` to inspect any previous local setting. Leave changes to the checkout owner.
 
-The **Rules validation** workflow runs one read-only job, **Shared rules, tools and outputs**. Ordinary pushes use `test:all`. Pushes to main, PRs targeting main and manual runs use `test:full`. A branch push with an open PR can produce both runs. Each summary links to the job log and the `checks-shared-<attempt>` artifact with `status`, `check.log` and `result.json`. [Hosted verification](docs/verification.md)
+The **Rules validation** workflow runs one read-only job, **Shared rules, tools and outputs**. Branch pushes outside main use `test:all`. Tag pushes are ignored. Pushes to main, PRs targeting main and manual runs use `test:full`. A branch push with an open PR can produce both runs. A newer run for the same ref cancels work in progress except on main. Each summary links to the job log and the `checks-shared-<attempt>-validation-report.<suffix>` artifact with `status`, `check.log` and `result.json`. [Hosted verification](docs/verification.md)

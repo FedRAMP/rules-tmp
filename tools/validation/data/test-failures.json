@@ -935,5 +935,344 @@
         "expected": "$citation"
       }
     ]
+  },
+  {
+    "id": "source-fields",
+    "select": "document",
+    "edit": [],
+    "expect": [],
+    "pass": [
+      "fedramp.source-metadata",
+      "fedramp.web-names",
+      "fedramp.control-references",
+      "fedramp.destinations"
+    ]
+  },
+  {
+    "id": "generated-source",
+    "select": "metadata",
+    "edit": [{ "op": "set", "path": "/meta/generated", "value": true }],
+    "expect": [
+      {
+        "checkId": "fedramp.source-metadata",
+        "code": "source-generated",
+        "severity": "error",
+        "path": "/meta/generated"
+      }
+    ]
+  },
+  {
+    "id": "overlay-flag",
+    "select": "controls",
+    "edit": [{ "op": "set", "path": "/info/meta/overlay", "value": true }],
+    "expect": [
+      {
+        "checkId": "fedramp.source-metadata",
+        "code": "source-overlay",
+        "severity": "error",
+        "path": "/info/meta/overlay"
+      }
+    ]
+  },
+  {
+    "id": "slug-format",
+    "select": "definition-header",
+    "edit": [{ "op": "set", "path": "/web_name", "value": "Bad--Name" }],
+    "expect": [
+      {
+        "checkId": "fedramp.web-names",
+        "code": "invalid-web-name",
+        "severity": "error",
+        "path": "/web_name"
+      }
+    ]
+  },
+  {
+    "id": "slug-collision",
+    "select": "web-name-pair",
+    "edit": [{ "op": "set", "path": "/web_name", "value": "$slug" }],
+    "expect": [
+      {
+        "checkId": "fedramp.web-names",
+        "code": "duplicate-web-name",
+        "severity": "error",
+        "path": "/web_name"
+      }
+    ]
+  },
+  {
+    "id": "future-version",
+    "select": "history",
+    "edit": [
+      { "op": "set", "path": "/updated", "value": [{ "version": "99", "comment": "Later." }] }
+    ],
+    "expect": [
+      {
+        "checkId": "fedramp.history",
+        "code": "future-version",
+        "severity": "error",
+        "path": "/updated/0/version"
+      }
+    ]
+  },
+  {
+    "id": "orphaned-class",
+    "select": "independent",
+    "edit": [
+      { "op": "set", "path": "/varies_by_class", "value": { "a": { "notes": ["Unused."] } } }
+    ],
+    "expect": [
+      {
+        "checkId": "fedramp.applicability",
+        "code": "orphaned-override",
+        "severity": "error",
+        "path": "/varies_by_class/a"
+      }
+    ]
+  },
+  {
+    "id": "unused-exclusion",
+    "select": "independent",
+    "edit": [
+      { "op": "set", "path": "/varies_by_class", "value": { "a": { "applicable": false } } }
+    ],
+    "expect": [
+      {
+        "checkId": "fedramp.applicability",
+        "code": "orphaned-override",
+        "severity": "error",
+        "path": "/varies_by_class/a"
+      }
+    ]
+  },
+  {
+    "id": "excluded-class",
+    "select": "excludable-a",
+    "edit": [
+      {
+        "op": "set",
+        "path": "/varies_by_class",
+        "value": { "a": { "notes": ["Unused."], "applicable": false } }
+      }
+    ],
+    "expect": [
+      {
+        "checkId": "fedramp.applicability",
+        "code": "excluded-override",
+        "severity": "error",
+        "path": "/varies_by_class/a"
+      }
+    ]
+  },
+  {
+    "id": "definition-display-name",
+    "select": "definition-citation",
+    "edit": [{ "op": "set", "path": "/definition", "value": "{id} (Old Name)" }],
+    "expect": [
+      {
+        "checkId": "fedramp.citations",
+        "code": "citation-name",
+        "severity": "error",
+        "path": "/definition"
+      }
+    ]
+  },
+  {
+    "id": "indicator-display-name",
+    "select": "indicator-citation",
+    "edit": [{ "op": "set", "path": "/notes", "value": ["{id} (Old Name)"] }],
+    "expect": [
+      {
+        "checkId": "fedramp.citations",
+        "code": "citation-name",
+        "severity": "error",
+        "path": "/notes/0"
+      }
+    ]
+  },
+  {
+    "id": "class-notes",
+    "select": "class-statement",
+    "edit": [{ "op": "set", "path": "/notes", "value": ["See Class A."] }],
+    "expect": [
+      {
+        "checkId": "fedramp.class-mentions",
+        "code": "wrong-class",
+        "severity": "error",
+        "path": "/notes/0"
+      }
+    ]
+  },
+  {
+    "id": "class-following-information",
+    "select": "class-statement",
+    "edit": [{ "op": "set", "path": "/following_information", "value": ["See Class A."] }],
+    "expect": [
+      {
+        "checkId": "fedramp.class-mentions",
+        "code": "wrong-class",
+        "severity": "error",
+        "path": "/following_information/0"
+      }
+    ]
+  },
+  {
+    "id": "class-following-information-bullets",
+    "select": "class-statement",
+    "edit": [{ "op": "set", "path": "/following_information_bullets", "value": ["See Class A."] }],
+    "expect": [
+      {
+        "checkId": "fedramp.class-mentions",
+        "code": "wrong-class",
+        "severity": "error",
+        "path": "/following_information_bullets/0"
+      }
+    ]
+  },
+  {
+    "id": "indicator-order",
+    "select": "sorted-indicators",
+    "edit": [{ "op": "move-last", "path": "/{key}" }],
+    "expect": [{ "checkId": "fedramp.layout", "code": "id-order", "severity": "error", "path": "" }]
+  },
+  {
+    "id": "rule-control-reference",
+    "select": "rule",
+    "edit": [{ "op": "set", "path": "/controls", "value": ["ac-02"] }],
+    "expect": [
+      {
+        "checkId": "fedramp.control-references",
+        "code": "invalid-control-reference",
+        "severity": "error",
+        "path": "/controls/0"
+      }
+    ]
+  },
+  {
+    "id": "indicator-control-reference",
+    "select": "indicator",
+    "edit": [{ "op": "set", "path": "/controls", "value": ["zz-1"] }],
+    "expect": [
+      {
+        "checkId": "fedramp.control-references",
+        "code": "invalid-control-reference",
+        "severity": "error",
+        "path": "/controls/0"
+      }
+    ]
+  },
+  {
+    "id": "common-parameters",
+    "select": "control",
+    "edit": [
+      {
+        "op": "set",
+        "path": "/parameters",
+        "value": [
+          { "parameterId": "p", "value": "1" },
+          { "parameterId": "p", "value": "2" }
+        ]
+      }
+    ],
+    "expect": [
+      {
+        "checkId": "fedramp.control-references",
+        "code": "duplicate-parameter",
+        "severity": "error",
+        "path": "/parameters/1/parameterId"
+      }
+    ]
+  },
+  {
+    "id": "class-parameters",
+    "select": "control",
+    "edit": [
+      {
+        "op": "set",
+        "path": "/varies_by_class/b/parameters",
+        "value": [
+          { "parameterId": "p", "value": "1" },
+          { "parameterId": "p", "value": "2" }
+        ]
+      }
+    ],
+    "expect": [
+      {
+        "checkId": "fedramp.control-references",
+        "code": "duplicate-parameter",
+        "severity": "error",
+        "path": "/varies_by_class/b/parameters/1/parameterId"
+      }
+    ]
+  },
+  {
+    "id": "web-address",
+    "select": "rule",
+    "edit": [
+      {
+        "op": "set",
+        "path": "/notification",
+        "value": [{ "method": "web", "party": "FedRAMP", "target": "missing", "name": "Notify" }]
+      }
+    ],
+    "expect": [
+      {
+        "checkId": "fedramp.destinations",
+        "code": "invalid-destination",
+        "severity": "error",
+        "path": "/notification/0/target"
+      }
+    ]
+  },
+  {
+    "id": "form-address",
+    "select": "rule",
+    "edit": [
+      {
+        "op": "set",
+        "path": "/notification",
+        "value": [{ "method": "form", "party": "FedRAMP", "target": "missing", "name": "Notify" }]
+      }
+    ],
+    "expect": [
+      {
+        "checkId": "fedramp.destinations",
+        "code": "invalid-destination",
+        "severity": "error",
+        "path": "/notification/0/target"
+      }
+    ]
+  },
+  {
+    "id": "email-address",
+    "select": "rule",
+    "edit": [
+      {
+        "op": "set",
+        "path": "/notification",
+        "value": [{ "method": "email", "party": "FedRAMP", "target": "missing", "name": "Notify" }]
+      }
+    ],
+    "expect": [
+      {
+        "checkId": "fedramp.destinations",
+        "code": "invalid-destination",
+        "severity": "error",
+        "path": "/notification/0/target"
+      }
+    ]
+  },
+  {
+    "id": "signup-address",
+    "select": "definition-header",
+    "edit": [{ "op": "set", "path": "/effective", "value": { "signup_url": "ftp://example.org" } }],
+    "expect": [
+      {
+        "checkId": "fedramp.destinations",
+        "code": "invalid-destination",
+        "severity": "error",
+        "path": "/effective/signup_url"
+      }
+    ]
   }
 ]

@@ -79,6 +79,27 @@ const schemaCheck: SourceCheck = {
 
 const checks: SourceCheck[] = [
   schemaCheck,
+  {
+    id: "fedramp.source-metadata",
+    scope: "source",
+    requires: ["snapshot"],
+    decisions: ["1A"],
+    async prepare() {
+      const { metadata } = await import("../checks/metadata");
+      return (source, { role }) => metadata(source, role);
+    },
+  },
+  indexed("fedramp.web-names", ["6C"], async () => (await import("../checks/metadata")).webNames),
+  indexed(
+    "fedramp.destinations",
+    ["5D", "19B"],
+    async () => (await import("../checks/destinations")).destinations,
+  ),
+  indexed(
+    "fedramp.control-references",
+    ["13A"],
+    async () => (await import("../checks/controls")).controlReferences,
+  ),
   indexed(
     "fedramp.id-placement",
     ["6D", "13G"],
@@ -281,9 +302,17 @@ function reconcile(findings: Finding[]) {
     const empty = blank.get(key(f));
     if (
       empty &&
-      ["minLength", "missing-keyword", "format", "pattern", "enum", "anyOf", "const"].includes(
-        f.code,
-      )
+      [
+        "minLength",
+        "missing-keyword",
+        "format",
+        "pattern",
+        "enum",
+        "anyOf",
+        "const",
+        "invalid-web-name",
+        "invalid-destination",
+      ].includes(f.code)
     )
       return f.checkId === "schema.validate" ? group(empty, f) : false;
     if (
@@ -356,8 +385,8 @@ function recordId(pointer: string) {
 
 const defaultOrdering = fileURLToPath(new URL("../../data/order-config.json", import.meta.url));
 
-// Output verification uses the normal source prerequisites, without pilot
-// lookups, editorial checks or a second schema pass in the combined run.
+// Focused export and pair tests use their own prerequisites. Candidate
+// preparation and the complete outputs suite use every consolidated rule.
 export async function openOutputInputs(configPath: string, exports: boolean) {
   const needed = new Set(["schema.validate"]);
   if (exports) {
@@ -389,8 +418,8 @@ export function openRepairInputs(configPath: string) {
 
 export const sourceCheckIds = [...inputChecks, ...checks].map((check) => check.id);
 
-export async function openRules(configPath: string) {
-  const report = await run(configPath, "rules", checks, defaultOrdering);
+export async function openRules(configPath: string, consolidatedOnly = false) {
+  const report = await run(configPath, "rules", checks, defaultOrdering, consolidatedOnly);
   report.result.findings = finalize(report.result.findings);
   return report;
 }

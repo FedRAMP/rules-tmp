@@ -131,3 +131,23 @@ test("nested configs keep relative build paths and the default project rooted at
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("a runtime without native ZIP support points to the pinned Bun command", () => {
+  const child = Bun.spawnSync(
+    [
+      process.execPath,
+      "--no-install",
+      "--no-env-file",
+      "-e",
+      `
+    require("node:zlib").createZipArchiveSync = undefined;
+    const { makeArchive } = await import("./archive");
+    makeArchive("example", new Map());
+  `,
+    ],
+    { cwd: join(import.meta.dir, "../src/outputs") },
+  );
+  expect(child.exitCode).toBe(1);
+  expect(child.stderr.toString()).toContain("Bun >=1.5.0");
+  expect(child.stderr.toString()).toContain("mise exec --");
+});

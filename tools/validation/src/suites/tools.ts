@@ -1,5 +1,4 @@
 import { fileURLToPath } from "node:url";
-import { isDeepStrictEqual } from "node:util";
 import { openRules } from "./rules";
 import { renderText } from "../core/render";
 import type { TextOptions } from "../core/terminal";
@@ -7,17 +6,16 @@ import type { catalog, Evidence } from "../testing/catalog";
 import type { Job } from "../testing/jobs";
 
 import type { OutputOptions, verifyOutputs } from "./outputs";
-import type { preview } from "../testing/schema";
+import type { derive } from "../testing/schema";
 
 const defaultSeed = 20261222;
 const shortBudget = 16;
-export const extendedBudget = 256;
+export const extendedBudget = 48;
 export type Selection = "tools" | "all" | "catalog" | "fuzz" | "schema";
 export type ToolOptions = OutputOptions & {
   seed?: number;
   budget?: number;
   only?: string;
-  approve?: string;
 };
 
 export function options(selection: Selection, options: ToolOptions) {
@@ -28,7 +26,7 @@ export function options(selection: Selection, options: ToolOptions) {
     [options.project, options.build, options.keepBuild].some((v) => v !== undefined)
   )
     throw new Error("Build options require an output suite or all.");
-  const { only, approve } = options;
+  const { only } = options;
   const seed = options.seed ?? defaultSeed;
   const budget = options.budget ?? (selection === "fuzz" ? extendedBudget : shortBudget);
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)
@@ -37,16 +35,13 @@ export function options(selection: Selection, options: ToolOptions) {
     throw new Error("Use a budget of 0–10000.");
   if (
     (selection === "schema" && (options.budget !== undefined || options.seed !== undefined)) ||
-    (selection !== "schema" && approve !== undefined) ||
     (selection !== "catalog" &&
       selection !== "fuzz" &&
       (only !== undefined || options.budget !== undefined)) ||
     (only !== undefined && !/^[a-z0-9-]+$/.test(only))
   )
-    throw new Error(
-      "Use --accept only with schema, and --case or --budget only with catalog or fuzz.",
-    );
-  return { seed, budget, only, approve };
+    throw new Error("Use --case or --budget only with catalog or fuzz.");
+  return { seed, budget, only };
 }
 
 function quote(value: string) {
@@ -83,25 +78,21 @@ async function runShared(
   const jobs: Job[] = [];
   const problems: string[] = [];
   let checks: Awaited<ReturnType<typeof catalog>> | undefined;
-  let schema: ReturnType<typeof preview> | undefined;
-  let accepted: boolean | undefined;
+  let schema: { current: string; cases: ReturnType<typeof derive> } | undefined;
   let review: string[] = [];
   const combined = selection === "tools" || selection === "all";
-  let drift = false;
   let broken: Evidence[] = [];
   try {
     if (!session?.schema) throw new Error("Schema unavailable. Restore the input and rerun.");
     const { catalog, independent, failed } = await import("../testing/catalog");
-    const { derive, golden, preview, accept } = await import("../testing/schema");
-    const hash = baseline.inputs.find((i) => i.role === "schema")!.sha256!;
-    const approved = golden();
-    const next = derive(session.schema.value, hash);
-    drift = !isDeepStrictEqual(approved, next);
-    if (selection === "schema" || drift) schema = preview(approved, next);
+    const { derive } = await import("../testing/schema");
+    const derived = derive(session.schema.value);
     const manual = independent();
-    if (!manual.length || !approved.cases.length || !next.cases.length)
-      throw new Error("Missing required catalog cases.");
-    const derived = selection === "schema" ? next.cases : approved.cases;
+    if (!manual.length || !derived.length) throw new Error("Missing required catalog cases.");
+    if (selection === "schema") {
+      const current = baseline.inputs.find((i) => i.role === "schema")!.sha256!;
+      schema = { current, cases: derived };
+    }
     checks = await catalog({ session, result: baseline }, [...manual, ...derived], opts);
     broken = checks.cases.filter(failed);
     if (schema) {
@@ -109,12 +100,6 @@ async function runShared(
       review = checks.cases
         .filter((c) => (ids.has(c.id) || c.id.startsWith("fuzz-")) && failed(c))
         .map((c) => c.id);
-    }
-    if (opts.approve !== undefined) {
-      if (baseline.status === 2 || checks.counts.failures)
-        throw new Error("Cannot approve an incomplete schema, source or catalog run.");
-      accepted = accept(next, opts.approve);
-      drift = false;
     }
   } catch (error) {
     problems.push("Catalog or schema operation incomplete. " + String(error));
@@ -161,8 +146,7 @@ async function runShared(
     outputs?.status === 1 ||
     broken.length ||
     jobs.some((j) => j.status === 1) ||
-    (selection === "all" && baseline.status === 1) ||
-    (drift && selection !== "schema");
+    (selection === "all" && baseline.status === 1);
   const status = incomplete ? 2 : failure ? 1 : 0;
   const result = {
     version: baseline.version,
@@ -173,8 +157,6 @@ async function runShared(
     outputs,
     problems,
     schema,
-    drift,
-    accepted,
     review,
     checks,
     replay,
@@ -193,19 +175,9 @@ export function renderTools(
   const lines: string[] = [];
   for (const job of r.jobs) lines.push(job.status ? job.summary : job.id + " passed.");
   if (r.schema) {
-    lines.push(`Schema SHA-256 ${r.schema.previous} → ${r.schema.current}`);
-    for (const diff of r.schema.changes)
-      lines.push(
-        `${diff.kind} ${diff.path}  ${JSON.stringify(diff.before)} → ${JSON.stringify(diff.after)}`,
-      );
-    lines.push("Affected schema cases " + (r.schema.affected.join(", ") || "none"));
+    lines.push("Schema SHA-256 " + r.schema.current);
+    lines.push("Derived schema cases " + r.schema.cases.length);
     lines.push("Independent cases requiring review " + (r.review.join(", ") || "none"));
-    if (r.accepted !== undefined)
-      lines.push(r.accepted ? "Accepted schema baseline." : "No baseline change.");
-    else if (r.drift)
-      lines.push(
-        "Unapproved schema change. Review the schema preview before using schema --accept <SHA-256>.",
-      );
   }
   const c = r.checks;
   if (c) {

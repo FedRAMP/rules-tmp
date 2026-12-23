@@ -20,11 +20,11 @@ The build prints the versioned ZIP path. No GitHub client, credentials or networ
 | Path | Contents |
 | --- | --- |
 | `candidate/` | Versioned ZIP, `manifest.json`, `release-notes.md`, `evidence.json` and the actual generator entry point |
-| `candidate.sha256` | Identity for this commit, consolidated inputs, tools, locks, workflow and candidate bytes |
+| `candidate.sha256` | Identity for this commit, consolidated inputs, ordering policy, tools, locks, workflow and candidate bytes |
 | `fcr-<version>/` | Exact readable and minified JSON members in their ZIP layout |
 | `verification.json`, `verification.log` | Machine report and human diagnostics including the separate ZIP hash |
 
-The builder calls the [shared producer](../validation/src/outputs/build.ts) once. It uses the existing exporter, the schema's request vocabulary and Bun's native ZIP support. Bun 1.5.0 marks this API experimental and may print a warning to stderr. Verification reads the prepared output, so the report shows zero builds. The shared push workload builds once internally. `test:outputs --build` can replay either type of output. Exit 1 indicates findings and 2 indicates incomplete verification.
+Preparation and verification each run all consolidated source checks. Errors or incomplete checks block release. The builder calls the [shared producer](../validation/src/outputs/build.ts) once, running up to four exporter processes concurrently and recording requests in a fixed order. It uses the existing exporter, the schema's request vocabulary and Bun's native ZIP support. Bun 1.5.0 marks this API experimental and may print a warning to stderr. Verification reads the prepared output, so the report shows zero builds. The shared output checks build once internally. Host tests prepare a separate disposable candidate. `test:outputs --build` can replay either type of output. Exit 1 indicates findings and 2 indicates incomplete verification.
 
 To reproduce the two read-only workflow jobs separately from `tools/`, keep the digest outside the candidate. To replay a hosted artifact, supply the SHA and digest from the run, check out that revision and use the downloaded candidate directory. Never regenerate a missing digest from untrusted bytes.
 

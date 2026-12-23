@@ -24,7 +24,7 @@ export function comparison(git: Git, options: Options, event?: Event, now = new 
   const head = resolve("HEAD");
   const payload = fields(event?.payload);
   if (event && head !== commit(event.sha)) throw new Error("Checkout differs from the event SHA.");
-  let base: string;
+  let base: string | null;
   let timestamp: unknown = now.toISOString();
   let clock = "local";
   if (event?.name === "pull_request") {
@@ -34,7 +34,7 @@ export function comparison(git: Git, options: Options, event?: Event, now = new 
     clock = "pull_request.updated_at";
   } else if (event?.name === "push") {
     if (commit(payload.after) !== head) throw new Error("Checkout differs from the pushed SHA.");
-    base = commit(payload.before);
+    base = payload.before === "0".repeat(40) ? null : commit(payload.before);
     timestamp = fields(payload.repository).pushed_at;
     clock = "repository.pushed_at";
     if (timestamp == null) {
@@ -156,16 +156,55 @@ export function integrate(project: string, current: Snapshot, path: string, opti
     options,
     event,
   );
-  const read = (name: string) => git("cat-file", "blob", context.base + ":" + name);
-  const bytes = read(rulesFile);
-  const schema = read("schemas/" + schemaFile);
+  return compareBase(context, current, (ref, name) => git("cat-file", "blob", ref + ":" + name));
+}
+
+// Advice needs a trustworthy comparator. Never substitute the working copy
+// for a missing or invalid prior revision. Git and compiler failures still fail.
+export function compareBase(
+  context: ReturnType<typeof comparison>,
+  current: Snapshot,
+  read: (ref: string, name: string) => Buffer,
+) {
+  const { base } = context;
+  const skipped = (code: string, message: string) => ({
+    ...context,
+    actual: metadata(current),
+    changed: undefined,
+    previous: undefined,
+    expected: undefined,
+    baseSource: undefined,
+    baseSchema: undefined,
+    issues: [
+      {
+        at: current.at("/info/version"),
+        code,
+        severity: "warning" as const,
+        message: message + " Skipped consolidated version and date comparison.",
+        correction: "Use --base with a schema-valid revision to compare changes.",
+      },
+    ],
+  });
+  if (!base) return skipped("new-branch", "This push has no previous commit.");
+  const bytes = read(base, rulesFile);
+  const schema = read(base, "schemas/" + schemaFile);
+  const hashes = { baseSource: sha(bytes), baseSchema: sha(schema) };
   const before = strictJSON("base", bytes);
   const errors = compile(strictJSON("base-schema", schema).value, () => {})(before);
-  if (errors.length) throw new Error("Base schema validation failed. " + JSON.stringify(errors));
-  return {
-    ...context,
-    baseSource: sha(bytes),
-    baseSchema: sha(schema),
-    ...compareMetadata(before, current, context.date),
-  };
+  if (errors.length)
+    return {
+      ...skipped(
+        "invalid-base",
+        "Base " +
+          base +
+          " failed schema validation at " +
+          (errors[0]!.at.pointer || "the root") +
+          " (" +
+          errors.length +
+          " findings).",
+      ),
+      ...hashes,
+      baseErrors: errors,
+    };
+  return { ...context, ...hashes, ...compareMetadata(before, current, context.date) };
 }

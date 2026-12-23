@@ -1,5 +1,8 @@
+import { webURL } from "../validation/src/fedramp/url";
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
+
+export { webURL };
 
 // Only globally routable unicast destinations. Keep IPv4-mapped IPv6,
 // translation, tunneling and special-use networks out of both request paths.
@@ -32,15 +35,6 @@ for (const cidr of [
 export function isPublic(address: string) {
   if (isIP(address) === 4) return !reserved.check(address);
   return isIP(address) === 6 && /^[23]/.test(address) && !reserved.check(address, "ipv6");
-}
-
-export function webURL(value: string) {
-  if (!/^https?:\/\/[^/]/i.test(value) || /[\s\\]|%(?![a-f0-9]{2})/i.test(value))
-    throw new Error("Expected an absolute HTTP(S) URL.");
-  const url = new URL(value);
-  if (url.username || url.password) throw new Error("URLs must omit credentials.");
-  url.hash = "";
-  return url;
 }
 
 type Method = "HEAD" | "GET";

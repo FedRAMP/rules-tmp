@@ -1,43 +1,11 @@
-import { isDeepStrictEqual } from "node:util";
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { child, object } from "../core/json";
+import { child } from "../core/json";
 import { get, type Recipe, type Edit } from "./cases";
-import { resource } from "./catalog";
 
 type Derived = Recipe & { constraint: string };
-export type Golden = {
-  sha256: string;
-  constraints: Record<string, unknown>;
-  cases: Derived[];
-};
-const file = "schema-golden.json";
-export const golden = () => resource<Golden>(file);
 
-// Store constraints, not validator outputs. Retain object member order under
-// properties because the layout check uses that order (16A).
-function constraints(schema: unknown) {
-  const result: Record<string, unknown> = {};
-  function walk(value: unknown, path: string) {
-    if (object(value)) {
-      if (!Object.keys(value).length) result[path] = {};
-      for (const [key, item] of Object.entries(value)) {
-        const pointer = child(path, key);
-        if (key === "properties" && object(item)) result[pointer] = Object.keys(item);
-        if (["const", "enum", "required"].includes(key) && !path.endsWith("/properties"))
-          result[pointer] = item;
-        else walk(item, pointer);
-      }
-    } else if (Array.isArray(value) && value.length)
-      value.forEach((v, i) => walk(v, child(path, i)));
-    else result[path] = value;
-  }
-  walk(schema, "");
-  return result;
-}
-
-export function derive(schema: unknown, sha256: string): Golden {
+// Generate mutations from the active contract. Descriptive annotations never
+// enter the cases, but properties named title or description remain testable.
+export function derive(schema: unknown): Derived[] {
   const cases: Derived[] = [];
   const defs = "/$defs/";
   const ctl = "/properties/CTL/additionalProperties/additionalProperties";
@@ -262,56 +230,5 @@ export function derive(schema: unknown, sha256: string): Golden {
         "format",
       );
   }
-  return { sha256, constraints: constraints(schema), cases };
-}
-
-function diff(before: Record<string, unknown>, after: Record<string, unknown>) {
-  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
-  return keys
-    .filter((k) => !isDeepStrictEqual(before[k], after[k]))
-    .map((path) => ({
-      path,
-      kind: !Object.hasOwn(before, path)
-        ? "added"
-        : !Object.hasOwn(after, path)
-          ? "removed"
-          : "changed",
-      before: before[path],
-      after: after[path],
-    }));
-}
-export function preview(old: Golden, next: Golden) {
-  const byId = (g: Golden) => Object.fromEntries(g.cases.map((c) => [c.id, c]));
-  const changes = diff(old.constraints, next.constraints);
-  const recipes = diff(byId(old), byId(next));
-  const affected = new Set(recipes.map((r) => r.path));
-  for (const c of [...old.cases, ...next.cases])
-    if (changes.some((d) => d.path === c.constraint || d.path.startsWith(c.constraint + "/")))
-      affected.add(c.id);
-  return {
-    previous: old.sha256,
-    current: next.sha256,
-    changes,
-    recipes,
-    affected: [...affected].sort(),
-  };
-}
-
-// Acceptance is a separate explicit operation. The destination is fixed
-// within the package. Replace a file atomically, never follow a write link.
-export function accept(next: Golden, approved: string) {
-  if (!/^[a-f0-9]{64}$/.test(approved) || next.sha256 !== approved)
-    throw new Error("Preview again and approve the exact schema SHA-256.");
-  const path = fileURLToPath(new URL("../../data/" + file, import.meta.url));
-  const bytes = JSON.stringify(next, null, 2) + "\n";
-  if (readFileSync(path, "utf8") === bytes) return false;
-  const tmp = mkdtempSync(join(dirname(path), ".schema-"));
-  try {
-    const copy = join(tmp, file);
-    writeFileSync(copy, bytes, { flag: "wx" });
-    renameSync(copy, path);
-    return true;
-  } finally {
-    rmSync(tmp, { recursive: true, force: true });
-  }
+  return cases;
 }

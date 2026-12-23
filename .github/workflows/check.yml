@@ -2,6 +2,7 @@ name: Rules validation
 
 on:
   push:
+    tags-ignore: ["**"]
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, ready_for_review, edited]
@@ -14,6 +15,9 @@ jobs:
   shared:
     name: Shared rules, tools and outputs
     if: github.event.action != 'edited' || github.event.changes.base != null
+    concurrency:
+      group: rules-validation-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:

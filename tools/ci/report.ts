@@ -74,10 +74,7 @@ function tools(report: Omit<All, "suite">) {
       ),
     "Incomplete tools jobs or logs",
   );
-  requireValue(
-    empty(report.problems) && empty(report.replay) && report.drift === false,
-    "Unresolved tools problems",
-  );
+  requireValue(empty(report.problems) && empty(report.replay), "Unresolved tools problems");
   const checks = report.checks;
   requireValue(
     checks &&
@@ -127,9 +124,15 @@ export function checkExtra(extra: Extra, version: string, pairs: number) {
   const comparison = extra.evidence["integration.metadata"];
   const links = extra.evidence["links.targets"];
   const members = extra.evidence["release.inventory"]?.members;
+  const warning = (code: string) =>
+    extra.findings.some((f) => f.checkId === "integration.metadata" && f.code === code);
+  const commit = (id: string) => /^[0-9a-f]{40}$/.test(id) && !/^0+$/.test(id);
   requireValue(
     comparison &&
-      [comparison.base, comparison.head].every((id) => /^[0-9a-f]{40}$/.test(id)) &&
+      commit(comparison.head) &&
+      (comparison.base === null
+        ? comparison.event === "push" && warning("new-branch")
+        : commit(comparison.base) && (comparison.previous || warning("invalid-base"))) &&
       /^\d{4}-\d{2}-\d{2}$/.test(comparison.date) &&
       comparison.actual.version &&
       (!process.env.GITHUB_SHA || comparison.head === process.env.GITHUB_SHA),
@@ -159,14 +162,14 @@ export function check(bytes: Buffer, suite: string) {
     "Wrong suite or exit status",
   );
   requireValue(typeof version === "string" && version, "Missing package version");
-  requireValue(baseline.suite === (combined ? "rules" : "prerequisites"), "Wrong source suite");
+  requireValue(baseline.suite === "rules", "Wrong source suite");
   const sources = inputs(baseline, version);
   const selected = ids(baseline.selected);
   const actual = sources.filter((s) => s.role === "consolidated" || s.role === "overlay");
   const expected = config.sources.filter((s) => combined || s.role === "consolidated");
   requireValue(
     actual.length === expected.length &&
-      (!combined || complete(ids(sourceCheckIds), baseline.selected)) &&
+      complete(ids(sourceCheckIds), baseline.selected) &&
       selected.has("schema.validate") &&
       actual.every(
         (s) =>
@@ -208,7 +211,7 @@ export function check(bytes: Buffer, suite: string) {
 
 function summary() {
   const env = process.env;
-  const file = (name: string) => join(env.RUNNER_TEMP!, "validation-report", name);
+  const file = (name: string) => join(env.REPORT_DIR!, name);
   const code = existsSync(file("status"))
     ? readFileSync(file("status"), "utf8").trim()
     : "incomplete";

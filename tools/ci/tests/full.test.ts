@@ -94,6 +94,26 @@ test("Actions rejects a missing check even if both selected and completed omit i
   };
   expect(() => checkExtra(extra, "test", 1)).not.toThrow();
   expect(() => checkExtra(extra, "test", 2)).toThrow("inventory");
+  const metadata = extra.evidence["integration.metadata"]!;
+  const created = {
+    ...extra,
+    evidence: {
+      ...extra.evidence,
+      "integration.metadata": { ...metadata, event: "push", base: null, previous: undefined },
+    },
+  };
+  expect(() => checkExtra(created, "test", 1)).toThrow("comparison");
+  created.findings = [
+    {
+      checkId: "integration.metadata",
+      code: "new-branch",
+      severity: "warning",
+      at: { sourceId: "consolidated", pointer: "/info/version" },
+      message: "New branch",
+      correction: "Supply a base.",
+    },
+  ];
+  expect(() => checkExtra(created, "test", 1)).not.toThrow();
   for (const id of all) {
     const partial = all.filter((name) => id !== name);
     expect(() =>

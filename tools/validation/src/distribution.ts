@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { parse } from "./core/json";
 import { renderText } from "./core/render";
 import { fields } from "./fedramp/records";
-import { openOutputInputs } from "./suites/rules";
+import { openRules } from "./suites/rules";
 import { build } from "./outputs/build";
 import { agreement, changelog, section } from "./outputs/changelog";
 import { qualified, type Entry } from "./outputs/history";
@@ -44,7 +44,7 @@ export function history(project: string, source: ReturnType<typeof strictJSON>) 
 
 export async function prepareDistribution(project: string, keep: string, commit: string) {
   if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error("Expected the full commit SHA.");
-  const { result, session, files } = await openOutputInputs(
+  const { result, session, files } = await openRules(
     join(project, "tools/configs/validation.json"),
     true,
   );
@@ -52,7 +52,7 @@ export async function prepareDistribution(project: string, keep: string, commit:
   if (result.status || !source || !session?.schema)
     throw new Error("Release prerequisites failed. " + renderText({ result, files }));
   const consolidated = history(project, source);
-  const local = build(
+  const local = await build(
     {
       project,
       source,

@@ -78,7 +78,7 @@ test("schema titles and flow strings require existence only, history stays out",
 
 test("current FRR and KSI citations resolve locally, then in the configured base only", async () => {
   const base = document(),
-    overlay = document();
+    overlay = document(true);
   const group = overlay.FRR.ABC.data.all.DEF;
   const extra = {
     ...rule(overlay),
@@ -102,7 +102,7 @@ test("current FRR and KSI citations resolve locally, then in the configured base
       related: [{ sourceId: "main" }],
     },
   ]);
-  const pilot = document();
+  const pilot = document(true);
   rule(pilot).name = "Pilot";
   pilot.KSI.ABC.indicators["KSI-ABC-ONE"].name = "New";
   Object.assign(pilot.FRR.ABC.data.all.DEF, { "ABC-DEF-TWO": extra });

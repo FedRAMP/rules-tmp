@@ -15,6 +15,7 @@ test("reference, artifact, history, notification and prose links retain every so
     [
       "rules",
       snapshot("rules", {
+        effective: { signup_url: "broken" },
         ref: { reference_url: url.href + "#one", referenceurl: url.href },
         notification: [
           { method: "web", target: url.href },
@@ -44,6 +45,7 @@ test("reference, artifact, history, notification and prose links retain every so
   expect(result.requests).toHaveLength(2);
   expect(result.requests[0]?.locations).toHaveLength(8);
   expect(result.issues.filter((i) => i.severity === "error").map((i) => i.at.pointer)).toEqual([
+    "/effective/signup_url",
     "/notification/1/target",
   ]);
   expect(result.issues.filter((i) => i.severity === "warning")).toHaveLength(8);

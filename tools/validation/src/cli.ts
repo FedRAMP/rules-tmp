@@ -45,7 +45,6 @@ async function main() {
       seed: { type: "string" },
       budget: { type: "string" },
       case: { type: "string" },
-      accept: { type: "string" },
     },
     allowPositionals: true,
   });
@@ -221,7 +220,6 @@ async function main() {
     seed: integer(values.seed),
     budget: integer(values.budget),
     only: values.case,
-    approve: values.accept,
   });
   emit(report.result, () => renderTools(report, terminal));
 }

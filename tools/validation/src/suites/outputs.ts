@@ -12,7 +12,7 @@ import { expectedEnriched } from "../outputs/enrichment";
 import { expected, projectionNumbers, requests, type Request } from "../outputs/profiles";
 import type { Entry } from "../outputs/history";
 import type { agreement, changelog } from "../outputs/changelog";
-import { openOutputInputs } from "./rules";
+import { openOutputInputs, openRules } from "./rules";
 
 export type OutputSuite = "exports" | "release" | "outputs";
 export type OutputOptions = { project?: string; build?: string; keepBuild?: string };
@@ -165,7 +165,7 @@ export async function verifyOutputs(
     if (options.build) dir = resolve(base, options.build);
     else {
       result.builds++;
-      const local = build(
+      const local = await build(
         {
           project,
           source,
@@ -304,7 +304,10 @@ export async function runOutputs(
   options: OutputOptions = {},
 ) {
   outputOptions(suite, options);
-  const baseline = await openOutputInputs(configPath, suite !== "release");
+  const baseline =
+    suite === "outputs"
+      ? await openRules(configPath, true)
+      : await openOutputInputs(configPath, suite === "exports");
   const { result, files } = await verifyOutputs(configPath, suite, options, baseline);
   return {
     result: {

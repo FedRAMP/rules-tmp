@@ -1,6 +1,7 @@
 {
   "name": "tools",
   "private": true,
+  "engines": { "bun": ">=1.5.0" },
   "type": "module",
   "scripts": {
     "setup:validation": "bash scripts/setup-validation.sh",
@@ -8,6 +9,7 @@
     "check": "bun --no-install ./validation/src/cli.ts rules --config ./configs/validation.json",
     "check:rules": "bun run --silent check",
     "test": "bun run --silent test:all",
+    "test:unit": "bun test --path-ignore-patterns '**/suite.test.ts' --path-ignore-patterns '**/portability.test.ts' --path-ignore-patterns '**/integration.test.ts' ./validation/tests/ ./ci/tests/",
     "test:all": "bun --no-install ./validation/src/cli.ts all --config ./configs/validation.json",
     "test:full": "bun --no-install --no-env-file ./ci/full.ts full",
     "test:links": "bun --no-install --no-env-file ./ci/full.ts links",
@@ -19,7 +21,6 @@
     "test:catalog": "bun --no-install ./validation/src/cli.ts catalog --config ./configs/validation.json",
     "test:fuzz": "bun --no-install ./validation/src/cli.ts fuzz --config ./configs/validation.json",
     "schema:preview": "bun --no-install ./validation/src/cli.ts schema --config ./configs/validation.json",
-    "schema:accept": "bun --no-install ./validation/src/cli.ts schema --config ./configs/validation.json --accept",
     "repair": "bun --no-install ./validation/src/cli.ts repair --interactive --config ./configs/validation.json",
     "typecheck": "tsc --noEmit",
     "report": "bun run report.ts",

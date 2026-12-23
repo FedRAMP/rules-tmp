@@ -175,7 +175,7 @@ export async function run(
   if (config) {
     const schema = load("schema", config.schema, "schema").snapshot;
     const ordering =
-      !consolidatedOnly && config.ordering
+      config.ordering && (!consolidatedOnly || checks.some((c) => c.requires.includes("ordering")))
         ? load("ordering", config.ordering, "ordering").snapshot
         : undefined;
     const prepared = await prepare(checks, schema, result, ordering, !!config.ordering);

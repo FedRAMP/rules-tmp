@@ -82,12 +82,12 @@ test("conflicting declarations preserve competing values, counts, ties and paths
 
 test("a declaration must belong to the local process and scope, even for an empty group", async () => {
   const base = document();
-  const pilot = document();
+  const pilot = document(true);
   const section = pilot.FRR.ABC;
   Reflect.deleteProperty(section.info, "subsets");
   Object.assign(section.info, { rev5: { subsets: { DEF: declaration({ types: ["Rev5"] }) } } });
   Object.assign(pilot.FRR, {
-    XYZ: { info: base.FRR.ABC.info, data: {} },
+    XYZ: { info: { ...base.FRR.ABC.info, web_name: "xyz" }, data: {} },
   });
   const { result } = await check(base, pilot);
   expect(result.findings.map((f) => [f.at.sourceId, f.code])).toEqual([
@@ -331,4 +331,24 @@ test("suggested declaration pointers escape process, bucket and subset names", (
     "/FRR/A~1B/info/subsets/D~1E",
     "/FRR/A~1B/info/20~0x/subsets/D~1E",
   ]);
+});
+
+test("overrides must apply through a covering declaration or explicit inclusion", () => {
+  const a = declaration({ classes: ["A"] }),
+    b = declaration({ classes: ["B"] });
+  const check = (fields: object) =>
+    applicability(group(a, b, { ...rule, varies_by_class: fields }));
+  expect(check({ a: { force: "MAY" }, b: { notes: ["OK"] }, c: { applicable: true } })).toEqual([]);
+  expect(check({ c: { notes: ["Dead."] }, d: { applicable: false } })).toMatchObject([
+    { code: "orphaned-override", actual: "C", expected: ["A", "B"] },
+    { code: "orphaned-override", actual: "D" },
+  ]);
+  for (const key of ["notes", "statement", "force", "timeframe_num", "effective_date"])
+    expect(check({ b: { applicable: false, [key]: "ignored" } })).toMatchObject([
+      { code: "excluded-override", actual: [key] },
+    ]);
+  const other = declaration({ types: ["Rev5"], classes: ["C"] });
+  expect(
+    applicability(group(other, a, { ...rule, varies_by_class: { c: { force: "MAY" } } })),
+  ).toMatchObject([{ code: "orphaned-override", actual: "C", expected: ["A"] }]);
 });

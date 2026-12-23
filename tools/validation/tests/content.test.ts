@@ -272,6 +272,7 @@ test("class-independent construction checks common presence and timeframe depend
   expect(result.findings).toMatchObject([
     { code: "missing-content", at: { pointer: parent }, expected: ["statement", "force"] },
     { code: "content-dependency", at: { pointer: parent + "/timeframe_num" } },
+    { code: "orphaned-override", at: { pointer: parent + "/varies_by_class/a" } },
   ]);
 });
 
@@ -293,6 +294,7 @@ test("FRR and KSI missing content replaces only the redundant presence alternati
   Object.assign(k, {
     varies_by_class: { a: content, b: content, c: { notes: ["c"] }, d: content },
   });
+  d.info.meta.overlay = true;
   const pilot = await check(document(), d);
   const ksi = pilot.result.findings.filter((f) => f.at.pointer.startsWith("/KSI/"));
   expect(ksi).toMatchObject([
@@ -349,7 +351,7 @@ test("stored partial variants outside membership still receive structural and ev
   const r = member(d);
   Object.assign(r, {
     artifacts: { "20x": ["local"] },
-    varies_by_class: { c: { artifacts: { "20x": [] }, applicable: false } },
+    varies_by_class: { c: { artifacts: { "20x": [] }, applicable: true } },
   });
   Object.assign(section.data, { "20x": section.data.all });
   Reflect.deleteProperty(section.data, "all");
@@ -362,6 +364,8 @@ test("stored partial variants outside membership still receive structural and ev
   const p = parent.replace("/all/", "/20x/");
   expect(result.findings.map((f) => [f.code, f.at.pointer])).toEqual([
     ["evidence-scope", p + "/artifacts/all"],
+    ["excluded-override", p + "/varies_by_class/c"],
+    ["orphaned-override", p + "/varies_by_class/c"],
     ["evidence-scope", p + "/varies_by_class/c/artifacts/rev5"],
     ["content-dependency", p + "/varies_by_class/c/timeframe_num"],
   ]);

@@ -1,6 +1,7 @@
 {
   "name": "fedramp-rules-validation",
   "version": "0.9.0",
+  "engines": { "bun": ">=1.5.0" },
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -26,8 +27,7 @@
     "test:all": "bun ./src/cli.ts all --config ../configs/validation.json",
     "test:fuzz": "bun ./src/cli.ts fuzz --config ../configs/validation.json",
     "test:catalog": "bun ./src/cli.ts catalog --config ../configs/validation.json",
-    "schema:preview": "bun ./src/cli.ts schema --config ../configs/validation.json",
-    "schema:accept": "bun ./src/cli.ts schema --config ../configs/validation.json --accept"
+    "schema:preview": "bun ./src/cli.ts schema --config ../configs/validation.json"
   },
   "dependencies": {
     "ajv": "8.20.0",

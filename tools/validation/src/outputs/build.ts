@@ -39,20 +39,48 @@ type Inputs = {
 // Run only explicit local processes. No credentials, .env, automatic dependency
 // installation or shell evaluation. The exporter sees the original snapshot
 // through ordinary files under a new temporary root.
-function local(cmd: string[], cwd: string) {
-  const result = Bun.spawnSync(cmd, {
+async function local(request: Request, cwd: string) {
+  const { profile, enriched } = request;
+  const args = profile
+    ? [profile.framework, profile.key]
+    : [enriched ? "consolidated" : "definitions"];
+  if (enriched) args.push("--enriched");
+  const proc = Bun.spawn([process.execPath, "--no-install", "--no-env-file", generator, ...args], {
     cwd,
+    stdin: "ignore",
     stdout: "pipe",
     stderr: "pipe",
     timeout: 60_000,
     env: { PATH: process.env.PATH, NO_COLOR: "1" },
   });
-  if (result.signalCode || result.exitCode === null)
-    throw new Error("Local build interrupted. " + result.signalCode);
-  return result;
+  // Drain both pipes while the child runs, including large enriched profiles.
+  const [exit, stdout, stderr] = await Promise.all([
+    proc.exited,
+    new Response(proc.stdout).arrayBuffer(),
+    proc.stderr.text(),
+  ]);
+  if (proc.signalCode || proc.exitCode === null)
+    throw new Error("Local build interrupted for " + request.name + ". " + proc.signalCode);
+  return { exit, stdout: Buffer.from(stdout), stderr: stderr.trim() };
 }
 
-export function build(input: Inputs, keep?: string) {
+async function exportAll(requests: Request[], root: string) {
+  const results: Awaited<ReturnType<typeof local>>[] = [];
+  let next = 0;
+  async function worker() {
+    while (next < requests.length) {
+      const i = next++;
+      results[i] = await local(requests[i]!, root);
+    }
+  }
+  // Finish all active workers before cleanup. Consume in request order so
+  // completion timing cannot affect call evidence or ZIP member order.
+  const workers = await Promise.allSettled(Array.from({ length: 4 }, worker));
+  for (const w of workers) if (w.status === "rejected") throw w.reason;
+  return results;
+}
+
+export async function build(input: Inputs, keep?: string) {
   const root = mkdtempSync(join(tmpdir(), "rules-output-"));
   const cleanup = () => rmSync(root, { recursive: true, force: true });
   try {
@@ -83,38 +111,17 @@ export function build(input: Inputs, keep?: string) {
       [rulesFile, Buffer.from(input.source.text)],
       [schemaFile, Buffer.from(input.schema.text)],
     ]);
-    const calls: {
-      name: string;
-      exit: number;
-      bytes: number;
-      stderr: string;
-    }[] = [];
-    for (const request of input.requests) {
-      const { name, profile, supported, enriched } = request;
-      const args = profile
-        ? [profile.framework, profile.key]
-        : [enriched ? "consolidated" : "definitions"];
-      if (enriched) args.push("--enriched");
-      const {
-        exitCode: exit,
-        stdout,
-        stderr,
-      } = local(
-        [process.execPath, "--no-install", "--no-env-file", generator, ...args],
-        root,
-      );
-      calls.push({
-        name,
-        exit: exit!,
-        bytes: stdout.length,
-        stderr: stderr.toString().trim(),
-      });
+    const results = await exportAll(input.requests, root);
+    const calls = input.requests.map((request, i) => {
+      const { name, supported } = request;
+      const { exit, stdout, stderr } = results[i]!;
       if (supported && stdout.length) {
         readable.set(downloadName(request), stdout);
         if (!input.release)
           writeFileSync(join(dir, "exports", name + ".json"), stdout);
       }
-    }
+      return { name, exit, bytes: stdout.length, stderr };
+    });
     const info = fields(fields(input.source.value).info);
     const baseline = String(fields(info.meta).baseline);
     const version = qualified(baseline, String(info.version));

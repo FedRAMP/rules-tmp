@@ -60,11 +60,10 @@ export function lint(root: string) {
     [
       "mise",
       "exec",
-      "actionlint@1.7.12",
       "--",
       "actionlint",
       "-shellcheck",
-      "",
+      "shellcheck",
       "-pyflakes",
       "",
       "-ignore",
@@ -97,7 +96,19 @@ const checks = {
   },
   "links.targets": async (ctx: Context) => {
     if (!ctx.session?.sources.size) throw new Error("Missing link inputs.");
-    return checkLinks(project, ctx.session.sources, ctx.files);
+    const links = await checkLinks(project, ctx.session.sources, ctx.files);
+    // The offline check already diagnosed malformed notification and signup URLs.
+    links.issues = links.issues.filter(
+      (issue) =>
+        issue.code !== "invalid-link" ||
+        !ctx.result.findings.some(
+          (f) =>
+            f.code === "invalid-destination" &&
+            f.at.sourceId === issue.at.sourceId &&
+            f.at.pointer === issue.at.pointer,
+        ),
+    );
+    return links;
   },
   "release.inventory": (ctx: Context) => {
     const source = consolidated(ctx);
@@ -161,13 +172,15 @@ function summary(extra: Extra) {
   const metadata = extra.evidence["integration.metadata"];
   if (metadata)
     lines.push(
-      metadata.event + " · " + metadata.base + " → " + metadata.head,
-      "Consolidated " +
-        metadata.previous.version +
-        " → " +
-        metadata.actual.version +
-        " · " +
-        (metadata.changed ? "content changed" : "content unchanged"),
+      metadata.event + " · " + (metadata.base ?? "new branch") + " → " + metadata.head,
+      metadata.previous
+        ? "Consolidated " +
+            metadata.previous.version +
+            " → " +
+            metadata.actual.version +
+            " · " +
+            (metadata.changed ? "content changed" : "content unchanged")
+        : "Consolidated " + metadata.actual.version + " · comparison skipped",
       "Planned date " + metadata.actual.date + " · Eastern comparison date " + metadata.date,
     );
   const links = extra.evidence["links.targets"];

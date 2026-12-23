@@ -1,5 +1,5 @@
 import { readFileSync, statSync } from "node:fs";
-import { createZipArchiveSync, ZipBuffer, ZipEntry } from "node:zlib";
+import * as zlib from "node:zlib";
 import type { Request } from "./profiles";
 
 export const base = "fedramp-consolidated-rules";
@@ -30,12 +30,20 @@ export function compact(bytes: Buffer) {
   );
 }
 
+function requireZip() {
+  if (typeof zlib.createZipArchiveSync !== "function")
+    throw new Error(
+      "ZIP support requires Bun >=1.5.0 (createZipArchiveSync). Run mise exec -- bun run test:outputs from tools/.",
+    );
+}
+
 export function makeArchive(version: string, readable: Map<string, Buffer>) {
+  requireZip();
   const prefix = "fcr-" + version + "/";
-  const entries: ZipEntry[] = [];
+  const entries: zlib.ZipEntry[] = [];
   const add = (name: string, data: Buffer) => {
     entries.push(
-      ZipEntry.createSync(prefix + name, data, {
+      zlib.ZipEntry.createSync(prefix + name, data, {
         method: "store",
         mode: 0o644,
         modified: new Date(1980, 0, 1),
@@ -46,13 +54,14 @@ export function makeArchive(version: string, readable: Map<string, Buffer>) {
     add(name, data);
     add(compactName(name), compact(data));
   }
-  return Buffer.concat([...createZipArchiveSync(entries)]);
+  return Buffer.concat([...zlib.createZipArchiveSync(entries)]);
 }
 
 // ZipBuffer indexes by name (collapsing duplicates) and treats some special
 // Unix modes as regular files. Check those fields before using its native CRC
 // and bounded decompression. Release archives are small, single-disk ZIPs.
 export function readArchive(bytes: Buffer, allowDirectories = false) {
+  requireZip();
   if (bytes.length > maxArchive) throw new Error("Oversized ZIP input.");
   let end = bytes.length - 22;
   const min = Math.max(0, end - 65535);
@@ -71,7 +80,7 @@ export function readArchive(bytes: Buffer, allowDirectories = false) {
     offset + bytes.readUInt32LE(end + 12) !== end
   )
     throw new Error("Inconsistent ZIP directory.");
-  const zip = new ZipBuffer(bytes);
+  const zip = new zlib.ZipBuffer(bytes);
   if (zip.size !== count) throw new Error("Duplicate or missing ZIP member.");
   let remaining = maxArchive;
   const result = new Map<string, Buffer>();
