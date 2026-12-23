@@ -103,6 +103,10 @@ function targets(records: Records, schema: unknown, base?: Records) {
     const { fields: f, pointer: p, group, variants } = rule;
     if (typeof f.name !== "string") continue;
     add("rule", p);
+    if (rule.parties.length === 1) {
+      if (rule.parties[0] === "Providers") add("provider-rule", p);
+      if (rule.parties[0] === "Agencies") add("agency-rule", p);
+    }
     if (visible)
       add("visible-citation", p, {
         citation: visible.id + " (" + visible.fields.name + ")",

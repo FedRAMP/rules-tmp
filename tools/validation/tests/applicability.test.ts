@@ -246,6 +246,39 @@ test("a rule must agree with each covering declaration's stakeholder", () => {
   }
 });
 
+test("FRR designations are optional and limited to four stakeholders", () => {
+  const valid = compileTarget({ $defs: schema.$defs, $ref: "#/$defs/frr_requirement" }, () => {});
+  const eligible = ["Agency Providers", "Providers", "Advisors", "Assessors"];
+  for (const stakeholder of [...eligible, "Agencies", "FedRAMP", "Everyone"]) {
+    const member = { ...rule, affects: [stakeholder] };
+    expect(valid(member)).toBe(true);
+    for (const designation of ["BAR", "DVR"])
+      expect(valid({ ...member, designation })).toBe(eligible.includes(stakeholder));
+  }
+  expect(valid({ ...rule, affects: ["Providers", "Agencies"], designation: "BAR" })).toBe(false);
+});
+
+test("a designation cannot bypass the subset stakeholder", async () => {
+  const d = document();
+  const { info, data } = d.FRR.ABC;
+  info.subsets.DEF = declaration({}, "FedRAMP");
+  const member = data.all.DEF["ABC-DEF-ONE"];
+  Object.assign(member, { designation: "DVR" });
+  expect((await check(d)).result.findings).toMatchObject([
+    { code: "rule-audience", expected: ["FedRAMP"] },
+  ]);
+  member.affects = ["FedRAMP"];
+  expect((await check(d)).result.findings).toMatchObject([
+    {
+      checkId: "schema.validate",
+      recordId: "ABC-DEF-ONE",
+      at: { pointer: "/FRR/ABC/data/all/DEF/ABC-DEF-ONE/designation" },
+      expected: "omitted",
+      actual: "DVR",
+    },
+  ]);
+});
+
 test("only compatible local declarations supply a profile and its audience", () => {
   const common = program("A");
   const incompatible = declaration({ Rev5: { Agency: ["C"] } }, "Agencies");

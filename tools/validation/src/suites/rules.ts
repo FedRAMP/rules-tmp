@@ -428,6 +428,15 @@ export function finalize(raw: Finding[]) {
   for (const finding of findings) {
     const id = recordId(finding.at.pointer);
     if (id) finding.recordId = id;
+    if (
+      finding.checkId === "schema.validate" &&
+      finding.code === "false schema" &&
+      finding.at.pointer.endsWith("/designation")
+    ) {
+      finding.message = "This rule's stakeholder does not allow a designation.";
+      finding.expected = "omitted";
+      finding.correction = "Remove designation from this rule.";
+    }
   }
   return findings;
 }

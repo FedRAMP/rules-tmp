@@ -289,6 +289,19 @@
     ]
   },
   {
+    "id": "agency-rule-designation",
+    "select": "agency-rule",
+    "edit": [{ "op": "set", "path": "/designation", "value": "BAR" }],
+    "expect": [
+      {
+        "checkId": "schema.validate",
+        "code": "false schema",
+        "severity": "error",
+        "path": "/designation"
+      }
+    ]
+  },
+  {
     "id": "no-profile",
     "select": "provider",
     "edit": [{ "op": "set", "path": "/profiles", "value": {} }],

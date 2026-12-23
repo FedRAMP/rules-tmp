@@ -25,6 +25,7 @@ export const rule = {
   notes: undefined,
   force: content.force,
   affects: ["Providers"],
+  designation: undefined,
   artifacts: undefined,
   schema: undefined,
   timeframe_type: undefined,

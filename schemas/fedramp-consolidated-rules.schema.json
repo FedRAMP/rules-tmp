@@ -618,6 +618,7 @@
           "minItems": 1,
           "uniqueItems": true
         },
+        "designation": { "$ref": "#/$defs/frr_designation" },
         "artifacts": { "$ref": "#/$defs/artifacts" },
         "schema": { "$ref": "#/$defs/rule_schema" },
         "examples": {
@@ -691,6 +692,19 @@
         "pain_timeframes": { "$ref": "#/$defs/pain_timeframes" }
       },
       "additionalProperties": false,
+      "if": {
+        "required": ["affects"],
+        "properties": {
+          "affects": {
+            "type": "array",
+            "contains": {
+              "$ref": "#/$defs/affected_party",
+              "not": { "enum": ["Agency Providers", "Providers", "Advisors", "Assessors"] }
+            }
+          }
+        }
+      },
+      "then": { "properties": { "designation": false } },
       "anyOf": [
         {
           "required": ["statement", "force"],
@@ -1021,6 +1035,11 @@
       "type": "string",
       "description": "Defines the force of a requirement.",
       "enum": ["MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY"]
+    },
+    "frr_designation": {
+      "type": "string",
+      "description": "FedRAMP rule designation as defined in FRD-BAR and FRD-DVR.",
+      "enum": ["BAR", "DVR"]
     },
     "applicability_key": {
       "type": "string",

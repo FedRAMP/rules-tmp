@@ -50,6 +50,11 @@ For example, `FRR.AFC.info.subsets.CSO.applicability` contains these fields.
 }
 ```
 
+Each rule's `affects` array must contain only its subset's stakeholder.
+Rules for `Agency Providers`, `Providers`, `Advisors`, or `Assessors` may include
+`designation` with the value `BAR` (see `FRD-BAR`) or `DVR` (see `FRD-DVR`).
+Rules for `Agencies`, `FedRAMP`, or `Everyone` must omit `designation`.
+
 | Type | Permitted paths | Allowed classes per path |
 | --- | --- | --- |
 | `20x` | Program | A, B, C, D |

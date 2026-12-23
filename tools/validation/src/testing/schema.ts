@@ -75,6 +75,7 @@ export function derive(schema: unknown): Derived[] {
   for (const [def, select, path, label] of [
     ["affected_party", "rule", "/affects/0"],
     ["affected_party", "provider", "/stakeholder", "stakeholder"],
+    ["frr_designation", "provider-rule", "/designation"],
     ["notification_method", "notification", "/method"],
     ["notification_party", "notification", "/party"],
     ["force_enum", "common", "/force"],
