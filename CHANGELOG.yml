@@ -1,7 +1,7 @@
 fedramp-consolidated-rules:
   - version: "CR26.v34"
     last_updated: "2027-01-05"
-    commit: "79010ad6e662690b80547eca5181c1188b2a485e"
+    commit: "1e21cb963575f3ad80ccfa157efa124bed79b00e"
     release: true
     rules:
       - "MKT-CSO-PMI (Public Marketplace Information) replaces CDS-CSO-PUB and MKT-CSO-MLR. Providers must publish current offering information in human-readable and JSON formats for customers, FedRAMP and agency GRC tools. Providers must follow the Marketplace deadlines even if they have yet to adopt Certification Data Sharing. [#79](https://github.com/FedRAMP/rules/issues/79)."
@@ -17,17 +17,32 @@ fedramp-consolidated-rules:
       - "VDR-CSO-DET (Vulnerability Detection Expectations) and VDR-CSO-RES (Vulnerability Response Expectations) have new display names. Several subset names and descriptions now use consistent terminology (the `updated` array was not updated for this change)."
       - "SCN-CSO-EVA (Evaluate Changes) corrects a typo in the evidence description. [#82](https://github.com/FedRAMP/rules/issues/82) (flagged by @wilford-schaffner in [2026/155](https://github.com/FedRAMP/2026/discussions/155#discussioncomment-20603230))."
     schema:
+      - "**Breaking change for rule selection.** All 57 FRR subset declarations and the provider exports now use only `applicability.stakeholder` and `applicability.profiles`. Readers that expect separate lists can reject the file or silently skip applicable rules. Update parsers, filters and agent instructions before importing this version. The restructuring preserves each valid profile’s obligations. [#89](https://github.com/FedRAMP/rules/issues/89)."
+      - "Match the responsible party to `applicability.stakeholder`. Read the class list at `applicability.profiles[type][path]`. Combining values from different branches can produce invalid matches such as 20x Agency or Rev5 Class A. An empty `profiles` object means the responsibility applies independently of certification profile, as in the assessor rules in `MKT.IAS`."
+      - "In the consolidated source, read `info.subsets` and any matching framework declaration under `info.<type>.subsets`. Limit framework rules to their own type. For example, rules in `data.rev5` use only `applicability.profiles.Rev5`. Check effective dates separately."
+      - "Apply `varies_by_class.<class>.applicable` using the lowercase class key. A value of `true` adds the class only on declared paths that permit it, `false` removes it from every covered path, and omission inherits membership. Provider exports already resolve these overrides."
+      - "Check the path even in a provider export. For 20x Class A, `AFC.CSO` covers Program only. For Rev5 Class B, `FRC.APP` covers both Program and Agency, while `FRC.APS` covers Agency only."
+      - "**Breaking change for cross-references and glossary lookups.** The source and standard exports omit the generated `related` and `terms` arrays. If you use these links, switch to the matching file under `enriched/` in the release ZIP. The directory contains readable and minified copies of the consolidated rules and all six provider profiles. [#83](https://github.com/FedRAMP/rules/issues/83) and [#84](https://github.com/FedRAMP/rules/issues/84)."
+      - "Open `enriched/fedramp-consolidated-rules-enriched.json` or a profile’s `-enriched.json` file under `enriched/20x/` or `enriched/rev5/`. Check for `info.enriched` to confirm that the file includes generated data. Only then can you treat missing match lists as empty."
+      - "On each FRR rule or KSI indicator, read `enriched.related` for cited rule and indicator IDs and `enriched.terms` for definition IDs. Both arrays contain sorted, unique IDs. Records with no matches omit the entire `enriched` object."
+      - "Matches come from statements and notes. Provider files use the selected class text. The consolidated file combines matches across class variants. A citation can point outside the selected profile and does not establish applicability. Look up those IDs in the same release’s consolidated rules and resolve term IDs in its definitions file."
+      - "Use `info.enriched.index[id].path` as a JSON Pointer into the file you opened. `info.enriched.summary` counts its records and `info.enriched.control_mappings` links control IDs to rules and indicators. A control mapping alone does not establish baseline membership or an annual assessment requirement."
+      - "**Reading order.** Rule IDs are stored alphabetically. Follow each subset’s required `display_order` array to present rules in the intended sequence. A shared list may span several framework buckets. Provider exports keep the selected IDs in the same relative order. Position has no effect on applicability or force. [#88](https://github.com/FedRAMP/rules/issues/88)."
       - "The new optional `grace.expires` date records February 1, 2028 for 15 framework-specific grace periods. Structured timeframe fields now capture durations already stated in the rules, including class-specific values for CDS-CSO-AVR. Subset keys accept any three uppercase letters."
       - "Definitions, rules, indicators and individual notifications now use nonempty `notes` arrays even for a single note. The singular `note` field was removed. [#81](https://github.com/FedRAMP/rules/issues/81)."
-      - "The optional `common` flag replaces `do_not_link` and `ignore_in_terms` on definitions. The source no longer stores generated `related` or `terms` arrays. [#85](https://github.com/FedRAMP/rules/issues/85) and [#83](https://github.com/FedRAMP/rules/issues/83)."
+      - "The optional `common` flag replaces `do_not_link` and `ignore_in_terms` on definitions. Terms and aliases marked `common: true` remain available for lookup but do not generate matches in `enriched.terms`. [#85](https://github.com/FedRAMP/rules/issues/85)."
+      - "Omit `notification` when there are no notifications. Each entry needs a nonblank name and target. Use an email address for email targets and an HTTP or HTTPS URL for web and form targets and for `signup_url`."
       - "Use object keys for identifiers. Document and theme metadata no longer include short names or status, and themes no longer repeat their ID. Effective metadata drops `is`, `current_status` and `date.optional_adoption`. [#86](https://github.com/FedRAMP/rules/issues/86)."
       - "The `administrative_actions` field replaces `corrective_actions` in eight rules covering incident review, Marketplace listings and assessor recognition. [#76](https://github.com/FedRAMP/rules/issues/76)."
       - "Each `updated` entry now records a version instead of a date. Current versions use two digits. Historical versions retain their original identifiers. Look up dates in the matching dataset’s changelog. [#80](https://github.com/FedRAMP/rules/issues/80)."
       - "The shared schema now accepts uppercase and lowercase class letters in `info.meta.profiles`. Class overrides in `varies_by_class` still use lowercase keys."
     tooling:
-      - "The shared Bun framework runs source, tooling and generated output checks on every push. The former pre-commit hook and version register have been retired."
+      - "From the repository root, run `bun tools/export-profile.ts consolidated --enriched` or, for one profile, `bun tools/export-profile.ts rev5 B --enriched`. Each command writes one JSON document to standard output. Definitions have one shared export."
+      - "Validate the original source against the matching schema. From `tools/`, use `bun run check` for source checks and `bun run test:outputs` to verify generated files, including profile selection, display order, references, terms and control mappings."
+      - "Bun 1.5.0 replaces the Python release scripts. Release preparation builds a single ZIP from the consolidated dataset. Verification checks the same archive and compares each readable file with its minified copy before publication."
+      - "Every push runs the offline `bun run test:all` checks. Pull requests, pushes to main and manual validation add live link checks, version and date review, workflow lint and ZIP verification. The former pre-commit hook and version register have been retired."
       - "Repair commands preview proposed changes and support separate candidate files. Consolidated references resolve against consolidated content alone."
-      - "Definitions and profile exports identify their generator as `tools/export-profile.ts`."
+      - "Generated files identify `tools/export-profile.ts` in `info.meta.source`. The source checks flag generated files used as inputs, incomplete references, invalid destinations and missing or duplicate IDs in `display_order`."
     contributors:
       - "@wilford-schaffner"
       - "@caspiras"
@@ -89,14 +104,16 @@ fedramp-consolidated-rules:
 20x-phase4-pilot-rules:
   - version: "20xP4.v01"
     last_updated: "2026-12-08"
-    commit: "79010ad6e662690b80547eca5181c1188b2a485e"
+    commit: "1e21cb963575f3ad80ccfa157efa124bed79b00e"
     release: false
     rules:
       - "APO-AGP-CCR (Collaborative Continuous Reporting), APO-AGP-TCN (Transformative Change Notifications) and APO-AGP-TCW (Transformative Change Warnings) now record their existing intervals as 3 months, 1 month and 31 days. APO-AGP-POI (Public Offering Information) corrects spacing in the customer contact field (the `updated` array was not updated for this change)."
       - "FRC-CLD-PCD (Progressive Certification to Class D), VDR-TFR-MVX (Persistent Machine Verification and Validation for 20x) and VER-TFR-MRH (Historical Activity) now record their existing pilot-specific timeframes as 6 months, 3 days and 7 days respectively (the `updated` array was not updated for this change)."
     schema:
-      - "The overlay identifies CR26 as its baseline and 20xP4 as its overlay name. Its profiles are 20x Class D and A-130 Class G. The shared schema adds `info.meta.overlay`, `info.meta.overlay_name`, the A-130 certification type and the Agency Providers audience."
-      - "Pilot-specific subsets include AGP, FRA and CLD. The overlay follows the shared removal of redundant identifiers, short names, statuses, generated terms and obsolete effective metadata."
+      - "**Breaking change for pilot rule selection.** All nine pilot subsets now use `applicability.stakeholder` and `applicability.profiles`. Update readers before loading the overlay. Apply it only after confirming participation in the relevant pilot. A matching profile alone does not establish participation. [#89](https://github.com/FedRAMP/rules/issues/89)."
+      - "Start with the consolidated rules. For pilot-specific `FRR.APO.info.subsets.AGP`, match Agency Providers to `profiles[\"A-130\"].Agency` and Class G. The other eight pilot subsets cover `profiles[\"20x\"].Program` and Class D. Check each subset’s stakeholder. The shared schema accepts `varies_by_class.g` on process rules."
+      - "Follow each pilot subset’s required `display_order` for the sequence of its own rules. Resolve consolidated rules separately. [#88](https://github.com/FedRAMP/rules/issues/88)."
+      - "The pilot file sets `info.meta.overlay` to `true`, `info.meta.overlay_name` to `20xP4` and `info.meta.baseline` to `CR26`. Pilot-specific subsets include AGP, FRA and CLD. The overlay drops redundant identifiers, short names, statuses, generated terms and obsolete effective metadata."
     tooling:
-      - "Pilot-specific checks resolve references in the overlay before consulting consolidated entries. Review dates and checkpoints belong to the pilot changelog independently of the consolidated sequence."
+      - "Load the pilot overlay separately. The consolidated release ZIP and its enriched files exclude pilot content. Pilot-specific checks resolve references in the overlay before consulting consolidated entries. Review dates and checkpoints belong to the pilot changelog independently of the consolidated sequence."
     contributors: []
