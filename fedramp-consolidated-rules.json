@@ -8978,7 +8978,7 @@
         "all": {
           "CSO": {
             "SDR-CSO-FRR": {
-              "name": "FedRAMP Rules",
+              "name": "FedRAMP Rules Record",
               "statement": "Providers MUST supply a Security Decision Record, in both human-readable and JSON formats, that includes at least all of the following information for each applicable FedRAMP rule:",
               "varies_by_class": {
                 "a": {
