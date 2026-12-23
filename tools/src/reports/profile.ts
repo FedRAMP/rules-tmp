@@ -5,6 +5,7 @@ import type {
   ClassKey,
   ClassName,
   Force,
+  FrrSubsetDefinition,
   RulesDocument,
 } from "../types";
 
@@ -18,6 +19,7 @@ export function collectProfile(
   document: RulesDocument,
   type: CertificationType,
   className: ClassName,
+  used?: Set<FrrSubsetDefinition>,
 ): ProfileRule[] {
   const framework = type === "Rev5" ? "rev5" : "20x";
   const classKey = className.toLowerCase() as ClassKey;
@@ -39,11 +41,16 @@ export function collectProfile(
     ].filter((entry) => entry !== undefined);
     if (!declarations.length)
       throw new Error(`Unresolved subset declaration for ${location}.`);
-    const types = new Set(
-      declarations.flatMap((entry) => entry.applicability.types),
+    // A class override changes class membership within a declaration.
+    // It cannot supply a type or audience from a different declaration.
+    const matching = declarations.filter(
+      (entry) =>
+        entry.applicability.types.includes(type) &&
+        entry.applicability.affects.includes("Providers") &&
+        getApplicableClasses(requirement, [entry]).has(className),
     );
-    const classes = getApplicableClasses(requirement, declarations);
-    if (!types.has(type) || !classes.has(className)) return;
+    if (!matching.length) return;
+    for (const declaration of matching) used?.add(declaration);
     const force =
       resolveClassContent(requirement, classKey).force ?? "unspecified";
     results.push({

@@ -16,7 +16,7 @@ const usage = "Usage: bun export-profile.ts <definitions | 20x A-C | rev5 B-D>";
 
 function scopedSubsets(
   subsets: Record<string, FrrSubsetDefinition> | undefined,
-  selected: Set<string>,
+  selected: Set<FrrSubsetDefinition>,
   type: CertificationType,
   className: ClassName,
 ) {
@@ -24,7 +24,7 @@ function scopedSubsets(
   return {
     subsets: Object.fromEntries(
       Object.entries(subsets)
-        .filter(([id]) => selected.has(id))
+        .filter(([, subset]) => selected.has(subset))
         .map(([id, subset]) => [
           id,
           {
@@ -46,25 +46,24 @@ function providerRules(
   key: ContentClassKey,
 ) {
   const className = key.toUpperCase() as ClassName;
+  const selected = new Set<FrrSubsetDefinition>();
   const ids = new Set(
-    collectProfile(document, type, className).map((rule) => rule.id),
+    collectProfile(document, type, className, selected).map((rule) => rule.id),
   );
   const framework = type === "Rev5" ? "rev5" : "20x";
   const result = [];
   for (const [id, ruleset] of Object.entries(document.FRR)) {
     const data: typeof ruleset.data = {};
-    const selected = new Set<string>();
     for (const scope of ["all", framework] as const) {
       for (const [subset, rules] of Object.entries(ruleset.data[scope] ?? {})) {
         for (const [ruleId, rule] of Object.entries(rules)) {
           if (!ids.has(ruleId)) continue;
           const bucket = (data[scope] ??= {});
           (bucket[subset] ??= {})[ruleId] = resolveClassContent(rule, key);
-          selected.add(subset);
         }
       }
     }
-    if (!selected.size) continue;
+    if (!Object.keys(data).length) continue;
     const { "20x": twentyX, rev5, ...common } = ruleset.info;
     const specific = type === "Rev5" ? rev5 : twentyX;
     const info = {
@@ -148,7 +147,7 @@ function exportProfile(args: string[]) {
     throw new Error(usage);
 
   const document = loadValidatedRules();
-  if (!document.info.meta.profiles[type]?.includes(key))
+  if (!document.info.meta.profiles[type]?.some((value) => value.toLowerCase() === key))
     throw new Error(
       `The source does not contain a ${type} Class ${key.toUpperCase()} profile.`,
     );
