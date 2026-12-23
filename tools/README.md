@@ -4,56 +4,45 @@ Use these tools for validation, reporting, exports, and authorized changes to th
 
 ## Setup
 
-Run commands from `tools/` except where the repository root is specified. Use the Bun version pinned in the [check workflow](../.github/workflows/check.yml) to reproduce CI. The [local tool-version file](.tool-versions) currently pins an older version.
+Use the exact Bun version in [mise.toml](../mise.toml). The [push workflow](../.github/workflows/check.yml) and the [release workflow](../.github/workflows/release.yml) use the [same setup action](../.github/actions/setup-tools/action.yml). Update the pin in `mise.toml` when upgrading. Start at the repository root with [mise](https://mise.jdx.dev/getting-started.html) installed.
 
 ```bash
-bun install --frozen-lockfile
+mise install
+cd tools
+mise exec -- bun run setup:validation
+mise exec -- bun run check
 ```
 
-Installation writes local dependencies and may require network access. The
-unit tests use local files and mocked HTTP responses. `bun run check` and
-`bun run test` also check live reference URLs; unavailable network access produces warnings.
-They do not fetch rule-schema URLs.
+Run subsequent commands from `tools/` unless specified otherwise. Prefix Bun commands with `mise exec --` if mise is inactive. Installation may require network access. `setup:validation` installs the [host](bun.lock) and [portable package](validation/bun.lock) independently with frozen locks and lifecycle scripts disabled. Use `bun run setup:validation --offline` with a populated writable Bun cache. The tools suite also needs a writable cache for its offline packed-consumer proof. Install both projects even if you only plan to run the fast check.
+
+For `test:all`, `test:release` and `test:outputs` generation use Python 3.13+ and the [pinned release dependencies](release/requirements.txt). With a fresh virtual environment in the current shell, run the following from `tools/`.
+
+```bash
+work=$(mktemp -d)
+python3 -m venv "$work/venv"
+source "$work/venv/bin/activate"
+python3 -m pip install --disable-pip-version-check --no-deps -r release/requirements.txt
+python3 -m pip check
+bun run test:all
+```
+
+The shared checks run in TypeScript on Bun. The current builder runs isolated Python via `PATH` and ZIP replay uses Python's standard library. Loose exports and routine source validation need only Bun. [Replacing the Python release tools](../TEST-INTEGRATION.md#coverage-and-consumers) is separate work. The [Phase 7B findings](../TEST-INTEGRATION.md) currently make both source and full checks exit `1`.
 
 ## Configuration And Implementation
 
-[fedramp-rules.config.json](fedramp-rules.config.json) centralizes the canonical
-paths, resolved relative to that configuration file:
+[validation.config.json](validation.config.json) registers each input with an ID, role, path and explicit overlay base. Resolve paths relative to the config. The [shared policy](validation/order-config.json) applies ascending IDs to configured maps. Other fields follow the schema. The package typechecks itself and the [host project](validation.host.json) independently. Keep the [source](validation/src/suites/rules.ts), [output](validation/src/suites/outputs.ts) and [tool](validation/src/suites/tools.ts) registrations explicit. Import new test modules in [suite.test.ts](validation/tests/suite.test.ts).
 
-| Setting      | Value                                               |
-| ------------ | --------------------------------------------------- |
-| `rulesFile`  | `../fedramp-consolidated-rules.json`                |
-| `schemaFile` | `../schemas/fedramp-consolidated-rules.schema.json` |
+### Production helpers
 
-Standard object property order follows each schema object's `properties` order.
-[order-config.json](order-config.json) owns repository-specific ordering for
-dynamic object keys and array items.
-
-| Area                                       | Implementation                                                                                               |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Test runner and final reports              | [test.ts](test.ts)                                                                                           |
-| Fix CLI and shared planning/application    | [fix.ts](fix.ts), [src/fix.ts](src/fix.ts)                                                                   |
-| Paths and document loading/cloning/writing | [src/config.ts](src/config.ts), [src/rules.ts](src/rules.ts)                                                 |
-| FRR/KSI class resolution | [src/class-content.ts](src/class-content.ts) |
-| CTL source agreement | [src/control-metadata.ts](src/control-metadata.ts) |
-| FRD, FRR, and KSI traversal                | [src/traversal.ts](src/traversal.ts)                                                                         |
-| Schema constraints and validation          | [src/schema-metadata.ts](src/schema-metadata.ts), [src/schema-validation.ts](src/schema-validation.ts)       |
-| Consistency checks and metadata freshness  | [src/consistency.ts](src/consistency.ts), [src/metadata-freshness.ts](src/metadata-freshness.ts)             |
-| Property and dynamic ordering              | [src/property-order.ts](src/property-order.ts), [src/order-config.ts](src/order-config.ts)                   |
-| IDs, normative force, and terms            | [src/id-alignment.ts](src/id-alignment.ts), [src/keywords.ts](src/keywords.ts), [src/terms.ts](src/terms.ts) |
-| Reference URL reachability                 | [src/reference-urls.ts](src/reference-urls.ts)                                                               |
-| Types and CLI helpers                      | [src/types.ts](src/types.ts), [src/cli.ts](src/cli.ts)                                                       |
-
-Command definitions are in [package.json](package.json); tests are in
-[tests/](tests/).
+The [exporter](export-profile.ts) and [reports](src/reports/index.ts) read `rulesFile` and `schemaFile` relative to [fedramp-rules.config.json](fedramp-rules.config.json). The [loader](src/rules.ts) reads the consolidated document and schema. Both commands use [schema and effective content validation](src/schema-validation.ts) and [FRR and KSI traversal](src/traversal.ts). The [profile selector](src/reports/profile.ts) supplies both the report and the exporter. The [release candidate](release/candidate.py) binds the host sources, configuration and locks to the build. Keep the [output checks](validation/src/suites/outputs.ts) independent of the producer.
 
 ## Class Content
 
-Use [the shared resolver](src/class-content.ts) for FRR/KSI field inheritance and FRR class membership. The schema defines which fields can vary. Validation checks effective statements, forces, and timeframe dependencies after inheritance. Term extraction reads common supporting text and class-specific statements. When moving text, check the resulting term lists as well as effective rule content. [Class semantics and examples](../README.md#class-specific-metadata)
+For production commands use [the host resolver](src/class-content.ts) for FRR/KSI field inheritance and FRR class membership. The schema defines which fields can vary. Validation checks effective statements, forces, and timeframe dependencies after inheritance. Review citations and effective content when moving text. [Class semantics and examples](../README.md#class-specific-metadata)
 
 ### Rev5 Control Metadata
 
-The [control metadata checker](src/control-metadata.ts) verifies each class B–D force against FRC-CSF-BSL and each annual assessment flag against IVV-CSF-AIA. It also checks enhancements, missing controls and source lists, and annual-list membership in the class baseline. Preserve common and class-specific guidance and parameters. Run `bun test tests/control-metadata.test.ts` for the focused check or `bun run check` for full diagnostics. [Source fields and control notation](../README.md#rev5-control-metadata)
+The [control metadata checker](src/control-metadata.ts) verifies each class B–D force against FRC-CSF-BSL and each annual assessment flag against IVV-CSF-AIA. It also checks enhancements, missing controls and source lists, and annual-list membership in the class baseline. Preserve common and class-specific guidance and parameters. Use `bun run check` for the independent source check and `bun test ./validation/tests/controls.test.ts` for controlled examples. [Source fields and control notation](../README.md#rev5-control-metadata)
 
 ## Provider profile and definitions JSON
 
@@ -83,7 +72,7 @@ and report errors exit nonzero with diagnostics on stderr.
 
 ### Profile
 
-The report considers shared rules and the selected framework bucket. It combines the applicable subset type and class lists, applies the rule’s class inclusion or exclusion, and requires the rule’s own `affects` to contain `Providers`. It includes every certification path and does not filter on status or dates. Use those dimensions when deciding what applies to a particular offering.
+The report considers shared rules and the selected framework bucket. It combines the applicable subset type and class lists, applies the rule’s class inclusion or exclusion, and requires the rule’s own `affects` to contain `Providers`. It includes every certification path and does not filter on dates. Check the path and [effective dates](../README.md#compatibility-and-validation) when deciding what applies to a particular offering.
 
 Output lists each matching ID and name under its effective primary force, with a count for each group and dataset order within the group. Secondary forces in statement text do not contribute to the count. An empty selection prints `0 rules`.
 
@@ -93,147 +82,80 @@ Output lists each matching ID and name under its effective primary force, with a
 
 ## Checks
 
-These commands inspect the project without rewriting the canonical files:
+Use `bun run check` for fast, read-only source validation. The [push workflow](../.github/workflows/check.yml) runs `bun run test:all` on every push. Both use the same source checks without network access. Run package scripts with `bun run`. Bare `bun test` uses Bun discovery and skips parts of the integrated workload. See [current findings and verification](../TEST-INTEGRATION.md).
 
-| Command             | Behavior                                                                       |
-| ------------------- | ------------------------------------------------------------------------------ |
-| `bun run check`     | Runs typechecking, then the full test runner if typechecking passes.           |
-| `bun run typecheck` | Runs `tsc --noEmit`.                                                           |
-| `bun run test`      | Runs the Bun test suite and prints final diagnostics. |
+| Command | Scope |
+| --- | --- |
+| `bun run check` (also `check:rules`) | Check the configured consolidated source, then the pilot-specific overlay. Validate schema, semantics, citations, controls, history, ID order and formatting. |
+| `bun run test:tools` | Typecheck both projects, run the explicit tests and packed consumer, catalog and short seeded pass. The source result remains separately visible. |
+| `bun run test:exports` | Check the actual definitions and provider downloads and unsupported requests. |
+| `bun run test:release` | Check consolidated changelog, source agreement, pending versions and readable/compact JSON pairs. |
+| `bun run test:outputs` | Run both groups of output checks against one build. |
+| `bun run typecheck` | Run the TypeScript compiler without emitting files. |
+| `bun run test:all` (also `bun run test`) | Run the shared push workload with one source session and one temporary release build. |
 
-Run `bun run check` for changes to rules, schema, tooling, or tests. Coverage
-includes schema validation, formatting, ID/container alignment, subset
-applicability, effective dates, normative force, terms, property and array
-ordering, artifact applicability, update history, text hygiene, class variants,
-controlled vocabulary, cross-references, CTL/source agreement, and fix behavior.
+Use `--format json` for the complete result including child logs, or `--format both` for JSON on stdout and human diagnostics on stderr. Use `bun run --silent` to omit Bun's script banner. Exit `0` means the selected work succeeded, `1` indicates findings or failed tests, and `2` takes precedence for unavailable or incomplete checks. Review the independent `baseline` in tooling reports. In `test:all`, ordinary source errors also fail the overall run. Standalone outputs check only their consolidated prerequisites. Warnings remain visible. To determine schema validity, verify `schema.validate` completed on the input. Check direct findings and `schemaErrors` nested under contextual findings. A blank string, for example, can violate multiple schema constraints while counting as one defect.
 
-The runner prints schema, consistency, and ordering errors with paths. CTL/source mismatches fail the check. Metadata freshness, unused subsets, subset force ordering, and URL reachability produce advisory warnings.
+The terminal report groups findings by severity, file and issue. Use the line and column to jump to a value and the JSON Pointer to identify the record or variant. A pair of dots (`··`) marks two spaces in a spacing excerpt. **Add** identifies missing fields. **Review** flags wording that needs judgment. Ordering rows show the first position that differs in each group, counting from one. JSON retains the complete key lists and statements.
 
-The live check follows links in `reference_url`, legacy `referenceurl`, and HTTP(S) notification targets. It skips email addresses, schema URLs, and links embedded in prose. It deduplicates URLs, follows redirects, and tries GET after an unsuccessful HEAD response. A failed connection leaves reachability unverified.
+Colors are enabled on interactive stderr. Use `NO_COLOR=1 bun run check` for plain text. To keep the terminal report and save all evidence in one run, use `bun run --silent check --format both > "$work/rules.json"` with a fresh output directory. A clean source run has no diagnostics.
 
-The full suite reuses a completed check for one hour when the URL set is unchanged, including runs with warnings. Run `bun run test:reference-urls` for a fresh check. Unit tests in `tests/reference-urls.test.ts` use mocked responses.
+Supply one fresh `--keep-build "$work/build"` to `test:all` or `test:outputs` to retain the ZIP, evidence, generator and manifest. Replay that set using `--build "$work/build"` with any output command. Generation and replay are mutually exclusive. Relative build and project paths resolve beside the config. Use the [release guide](release/README.md#local-checks) for actual candidate verification. The release-only command cannot detect a defect shared by both encodings of an export.
 
-Use focused aliases while working:
+For each source check the entire stored record and its actual variants. Match type and class within a single compatible subset declaration. Require a local declaration with one stakeholder in agreement with its members. Shared subset identities must agree within a file, with the IAS description exception. Subset IDs ending in X retain the 20x Program restriction. Consolidated citations never see pilot-only entries. An overlay resolves its IDs locally before inheriting base matches. Historical IDs remain historical.
 
-| Command                          | Focus                                                       |
-| -------------------------------- | ----------------------------------------------------------- |
-| `bun run test:schema`            | Dataset/schema validation and schema contract cases.        |
-| `bun run test:schema-validation` | Schema error messages and locations.                        |
-| `bun run test:formatting`        | Prettier formatting of both canonical JSON files.           |
-| `bun run test:ids`               | Requirement ID alignment.                                   |
-| `bun run test:effective-dates`   | Certification-specific timing rules.                        |
-| `bun run test:force`             | Statement/force consistency.                                |
-| `bun run test:terms`             | Definition casing and term synchronization.                 |
-| `bun run test:order`             | Schema-driven and configured ordering.                      |
-| `bun run test:consistency`       | Cross-entry consistency and related reporting.              |
-| `bun run test:reference-urls`    | Live reference URL checks with a standalone warning report. |
-| `bun run test:fix`               | Fix planning and application.                               |
+### Catalog and schema review
 
-Focused unit-test aliases invoke Bun directly and do not include the full
-runner's final reports. `test:reference-urls` runs the live checker directly.
-Artifact-applicability and metadata-warning tests are included in the full suite and can also be run directly with `bun test` and their test paths.
+Run `bun run test:catalog` for known cases and the short pass (seed `20261222`, budget 16). Run `bun run test:fuzz --seed 314159 --budget 256` for longer exploration or replay a single trial with `bun run test:catalog --seed 17 --budget 16 --case fuzz-2`. Retain the version, input hashes, seed, budget, edit and replay command. Investigate missing selectors and unexpected findings. A dirty starting record cannot satisfy a controlled defect.
+
+After an authorized schema change run `bun run schema:preview --format json`. Review constraint and recipe changes, affected independent cases and gaps. Only after explicit approval in a development copy, run `bun run schema:accept <reviewed-sha256>` using the exact `schema.current` value. Inspect [schema-golden.json](validation/schema-golden.json), verify [independent expectations](validation/test-failures.json) are unchanged, repeat for zero diff and rerun `test:tools`. Never accept during ordinary validation.
+
+### Independent installation
+
+`bun run pack:validation "$work/dist"` writes an npm tarball and its companion development lock to a new directory. Pin the tarball and lock dependencies in the consuming project. A runtime install exposes `rules-check rules --config ./settings.json` and the importable [API](validation/src/index.ts). Supply your own sources and schema. Omit `ordering` to use the package policy. For supplied output verification provide the matching generator and changelog via `--project` and evidence via `--build`. For compilers and the full test suite use the [development installation](../TEST-INTEGRATION.md#independent-consumer) with the paired lock.
+
+## Update history
+
+Use the current file's `info.version` for each new `updated` entry. Combine changes into one comment per version, preserve links and keep the newest entries first. Modern two-digit versions sort numerically, followed by dated history by date and sequence. Review identifiers whose order cannot be determined. Only the maintainer increments the version.
+
+The [history check](validation/src/checks/history.ts) checks duplicate versions and ordering. The schema governs accepted identifiers. For dates, use the [dataset and release lookup](../README.md#update-history). A legacy identifier can establish ordering without establishing the date a particular change was made. Use the [changelog instructions](AGENTS-TOOLS.md#changelog-generation) when comparing revisions.
 
 ## Fixes
 
-**Fix commands write to the configured rules JSON by default.** They also run
-Prettier on that file even when no normalization is needed. There is no CLI
-dry-run mode. Maintenance agents must follow the rules-edit guardrail in
-[AGENTS-TOOLS.md](AGENTS-TOOLS.md) before any direct or indirect rules edit.
+Run `bun run repair` from `tools/` to check the consolidated rules and Phase 4 overlay. Only `y` or `yes` approves a change. Enter defaults to no.
 
-`bun run fix` selects the `auto` scope, which applies the supported
-normalizations. Focused aliases select individual scopes:
+1. Review the proposed ID, citation, ordering and formatting fixes. Answer `Apply these changes in place? [y/N]` to apply them together or cancel. This step is skipped when those fixes are unnecessary.
+2. If timeframe errors or warnings remain, choose whether to review them. Each finding uses the same display as `bun run check`. Review the statement, the affected record or class and the proposed fields. Answer `y` to save that fix immediately or `n` to skip it and continue. Declining the review leaves earlier fixes in place.
 
-| Command                      | Normalization                                                                   |
-| ---------------------------- | ------------------------------------------------------------------------------- |
-| `bun run fix:terms`          | Definition title casing and `terms` synchronization.                            |
-| `bun run fix:ids`            | Renames requirement keys to match their parent subsets; collisions are skipped. |
-| `bun run fix:order`          | Schema property order and configured dynamic key/array order.                   |
-| `bun run fix:related`        | Adds missing related-rule references found in text.                             |
-| `bun run fix:display-names`  | Repairs inline rule IDs and their parenthesized display names.                  |
-| `bun run fix:subset-affects` | Aligns FRR subset applicability `affects` with its requirements.                |
+Timeframe fixes can set `timeframe_type` with `timeframe_num` or both `timeframe_num_min` and `timeframe_num_max`. The prompt lists any fields to remove when switching between an amount and a range. Check whether a warning describes a requirement, an exception or a historical window. The command preserves the statement and flags ambiguous or conflicting changes for manual review.
 
-Term synchronization excludes definitions with `ignore_in_terms: true`,
-including their aliases, from FRR and KSI `terms` arrays. The term check reports
-existing entries for these definitions, and the fixer removes them. An absent
-or `false` flag keeps normal matching behavior.
-
-Pass flags after `--`:
-
-| Flag                      | Behavior                                                                                                                                                               |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--scope <scope>`         | Selects `auto`, `terms`, `ids`, `order`, `related`, `display-names`, or `subset-affects`; aliases set this automatically.                                              |
-| `--output <path>`         | Writes changed rules to that path and skips in-place formatting. Use a separate path to leave the source untouched. If no fixes are needed, no output file is created. |
-| `--report <path>`         | Writes the ID fix report when ID fixes are needed; supported only with the `ids` scope. It does not prevent rules edits.                                               |
-| `-comment` or `--comment` | Adds the standard term-sync history comment when term synchronization changes are written; supported only with `auto` or `terms`.                                      |
-| `--date <YYYY-MM-DD>`     | Overrides dates used in generated fix metadata; defaults to the source dataset's `info.last_updated`, not today's date.                                                |
-
-For example, generate a separate candidate and an ID report:
+Use `--preview` to inspect the initial plan without a prompt. Repeat `--source <id>` to select specific files for both steps. Selecting `ids`, `display-names` or `order` runs just that operation and skips timeframe review.
 
 ```bash
-bun run fix:ids -- --output ./fedramp-consolidated-rules.fixed.json --report ./id-report.json
+bun run repair
+bun run repair --preview
+bun run repair order --source phase4
 ```
 
-For an authorized in-place term update with history comments:
+To export changed files separately without a prompt, specify the operation, each source and a new output directory. For example, with a configuration pointing to independent copies, run
 
 ```bash
-bun run fix:terms -- -comment --date 2026-09-13
+bun run repair all --config "$work/copies/config.json" --source consolidated --output-dir "$work/candidates"
 ```
 
-Review the output and diff. Fixers normalize supported issues; they do not
-resolve every consistency finding or decide substantive rule changes. After
-applying authorized changes to the canonical files, run `bun run check` again.
-Checks still read the canonical paths in the configuration, even when a fixer
-has written a separate candidate.
+The standalone `rules-check repair` command previews by default. Add `--interactive` to ask before writing. The TypeScript `runRepairs` API and `--format json` preview changes unless you request a separate output directory.
 
-When the ID fixer renames one or more keys, it records each rename in entry history
-and sets `info.last_updated` to the entry date. The entry date defaults to the existing
-`info.last_updated` and can be overridden with `--date`.
-The fixer does not rewrite references to renamed IDs; inspect references when reviewing
-an ID change.
-
-Only a maintainer increments the two-digit string `info.version` within a baseline.
-Reports and releases display `info.meta.baseline` and the version together, for example `CR26.v33`. The check warns when the working
-rules have changed since the last committed rules snapshot without a higher minor
-version. It also checks the latest committed rules update when the working copy
-matches it. Formatting and changes to `info.last_updated` alone do not require
-a version bump.
+Review unresolved cases, history and live citation impacts before adopting any edits. Citation IDs require manual review. The shared plan leaves titles and audiences alone. Run `bun run check` after applying repairs. See the [disposable proof](../TEST-FRAMEWORK.md#phase-5-evidence).
 
 ## Git Hooks And CI
 
-Install the repository hook configuration with:
+The pre-commit hook and its installer were removed. Existing local Git settings are unchanged. Use `git config --show-origin --get core.hooksPath` to inspect a previous installation. Leave any adjustment to the checkout owner. See the [rollback procedure](../TEST-INTEGRATION.md#retirement-and-rollback) for the two local commits.
 
-```bash
-bun run hooks:install
-```
-
-This sets `core.hooksPath` to `.githooks`. On every commit, the
-[pre-commit hook](../.githooks/pre-commit):
-
-1. Runs Prettier in write mode on both the rules JSON and schema.
-2. Stages both files with `git add`.
-3. Runs `bun run check` from `tools/`.
-
-These writes and staging changes occur even for documentation or tooling
-commits. The hook can include existing edits to the canonical files in the
-commit, and a failed check does not undo its earlier formatting or staging.
-Inspect the working tree and staged diff before committing. The hook's
-`bunx prettier` invocation may need network access if Prettier is not available
-locally; this is separate from the check suite.
-
-The [CI workflow](../.github/workflows/check.yml) runs on pushes,
-installs dependencies using `bun install --frozen-lockfile`, and runs
-`bun run check` from `tools/`.
+**Rules validation** runs one read-only job, **Shared rules, tools and outputs** (`shared`), on a shallow checkout. Summary links lead to the complete job log and the `checks-shared-<attempt>` artifact. It contains `status`, `check.log` and `result.json`, including child logs. Any required-check migration from **Basic Integration Check** needs [maintainer review](../TEST-INTEGRATION.md#retirement-and-rollback).
 
 ## Troubleshooting
 
-- **Stale URL-test alias:** `package.json` still defines `test:schema-urls`,
-  but its target `tests/schema-urls.test.ts` is absent. It is not a supported
-  focused check, and the full suite does not test live schema URL reachability.
-- **Warnings or data failures during tooling work:** Report the affected IDs
-  and paths. Keep existing rules issues separate from tooling regressions;
-  do not edit the dataset merely to clear a warning or make a new test pass.
-- **Skipped ID collisions or remaining fix issues:** Review the report and
-  source entries before deciding on a manual correction. A fixer is not
-  authorization to rename or merge rules.
-- **Documentation-only changes:** Check links, command references, and
-  `git diff --check`. Do not use fix commands to validate documentation.
+- **Warnings or data failures during tooling work** — Report affected IDs and paths separately from tooling regressions. Keep data corrections with the maintainer.
+- **Skipped ID collisions or unresolved repairs** — Review the report and source entries before deciding on a manual correction. A repair preview does not authorize a rename or merge.
+- **Documentation-only changes** — Check links, command references, and
+  `git diff --check`. Keep repairs separate from documentation checks.

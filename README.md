@@ -26,12 +26,32 @@ For a provider question, download the JSON for the certification type and class 
 For consolidated-source analysis, use the dataset with its matching schema. Definitions explain
 terms used in the rules. Process rules describe requirements and recommendations;
 security indicators describe capabilities and evidence expectations. Account for
-framework applicability, service class, document status, and effective dates
+framework applicability, service class, certification path, and effective dates
 when interpreting the information.
 
 **AI agents:** Read [AGENTS.md](AGENTS.md) before ingesting or analyzing the
 information. For maintenance tasks, also read
 [tools/AGENTS-TOOLS.md](tools/AGENTS-TOOLS.md).
+
+## Notes
+
+FRD definitions, FRR rules, individual FRR notifications, and KSI indicators
+use an optional `notes` array of strings. Omit the field when there are no
+notes. The schema rejects the old `note` field, empty arrays, and scalar values.
+The same format applies to the Phase 4 overlay and JSON exports.
+
+Read the notes in order. In FRR and KSI, a class inherits the common notes
+unless it supplies its own array. In this example, Class A gets one note and
+the other classes inherit both common notes.
+
+```json
+{
+  "notes": ["Keep the original report.", "Include the review date."],
+  "varies_by_class": {
+    "a": { "notes": ["Keep the summary."] }
+  }
+}
+```
 
 ## Class-Specific Metadata
 
@@ -119,7 +139,42 @@ remain valid alongside class-specific guidance and parameters. The FRR/KSI
 whole-field replacement contract does not define how to combine CTL guidance
 and parameters.
 
+### Update history
+
+Each `updated` entry records a `version`, a `comment`, and an optional `issue` URL.
+Entries appear newest first. Historical versions retain their original spelling,
+such as `"2026.06.24.01"`. Current entries use the dataset's two-digit
+`info.version`, such as `"34"`.
+
+For the working version, read the dataset's `info.last_updated`. For an older
+release, match its full name in the correct section of the
+[changelog](CHANGELOG.yml) or read the original dataset at that revision.
+Consolidated rules use the baseline, as in `CR26.v34`. The pilot-specific
+overlay uses its own name, as in `20xP4.v01`. A dataset date can be later
+than an individual change. [History validation](tools/README.md#update-history)
+orders numeric versions first, then dated history by date and sequence.
+
 ### Compatibility And Validation
+
+Read short names from object keys, such as `FRD`, `AFC` in `FRR.AFC` and
+`IAM` in `KSI.IAM`. The schema rejects `short_name`, document and theme
+`status`, and theme `id`. Indicator IDs remain the keys under `indicators`.
+FRR rules and KSI indicators no longer store `terms` arrays. FRR rules also
+omit `related` arrays. Consult FRD for definitions and the text for citations.
+
+FRD definitions accept an optional boolean `common` in place of `do_not_link`
+and `ignore_in_terms`. Set `common` to `true` for a term so common that it
+needs no special treatment. Its definition and aliases still participate in lookup.
+
+Read FRD and FRR effective dates from `info.effective.date` or
+`info.<type>.effective.date`. When present, a date object requires `obtain`,
+`maintain` and `grace`. The schema rejects `effective.is` and
+`effective.current_status`. All date objects exclude `optional_adoption`,
+including entry and class `effective_date` overrides.
+
+An empty `effective` object supplies no dates. Identify the pilot overlay
+and its scope using `overlay`, `overlay_name` and `profiles` under `info.meta`.
+Apply it only to confirmed participants.
 
 The current schema rejects `force_by_class`, rule-level `applicability`, and
 class-level `applies` or `applicability.add`/`applicability.exclude`. Their
@@ -133,6 +188,12 @@ validation also requires resolving FRR applicability, checking effective
 content and timeframe dependencies after inheritance, and comparing CTL
 metadata with its source rules. The maintenance tools perform these additional
 checks; schema validity alone does not prove source agreement or compliance.
+
+For local [setup](tools/README.md#setup) and [validation](tools/README.md#checks),
+run `bun run check` in `tools/` for fast source feedback. Every push runs
+`bun run test:all`, which adds the tooling, export and consolidated release
+checks. [Existing findings](TEST-INTEGRATION.md) still fail validation.
+[Hosted verification](TEST-HOSTED.md) is pending on a fork.
 
 ## Related resources
 

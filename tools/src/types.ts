@@ -10,7 +10,6 @@ export type ClassKey = "a" | "b" | "c" | "d" | "g";
 export type ClassName = "A" | "B" | "C" | "D" | "G";
 export type CertificationType = "20x" | "Rev5";
 export type CertificationPath = "Program" | "Agency";
-export type DocumentStatus = "stable" | "placeholder" | "empty";
 export type Force = "MUST" | "MUST NOT" | "SHOULD" | "SHOULD NOT" | "MAY";
 export type AffectedParty =
   | "Advisors"
@@ -29,7 +28,7 @@ export type TimeframeType =
 export type Artifacts = Partial<Record<ApplicabilityKey, string[]>>;
 
 export interface UpdatedEntry {
-  date: string;
+  version: string;
   comment: string;
   issue?: string;
 }
@@ -37,12 +36,10 @@ export interface UpdatedEntry {
 export interface DefinitionEntry {
   term: string;
   definition: string;
-  note?: string;
   notes?: string[];
   tag?: string;
   alts: string[];
-  do_not_link?: boolean;
-  ignore_in_terms?: boolean;
+  common?: boolean;
   reference?: string;
   reference_url?: string;
   referenceurl?: string;
@@ -52,13 +49,10 @@ export interface DefinitionEntry {
 export interface EffectiveDates {
   obtain: string;
   maintain: string;
-  optional_adoption?: string;
-  grace: { default: string; until_next_assessment: boolean };
+  grace: { default: string; until_next_assessment: boolean; expires?: string };
 }
 
 export interface EffectiveEntry {
-  is: "required" | "optional" | "no";
-  current_status?: string;
   date?: EffectiveDates;
   comments?: string[];
   warnings?: string[];
@@ -82,7 +76,6 @@ export interface ClassContent {
   following_information?: string[];
   following_information_bullets?: string[];
   rev5_controls_list?: Record<string, string[]>;
-  note?: string;
   notes?: string[];
   force?: Force;
   effective_date?: EffectiveDates;
@@ -101,19 +94,6 @@ export type RequirementByClass = Partial<
   Record<ContentClassKey, RequirementLevel>
 >;
 
-// A deliberately partial view shared by text/history helpers; it is not a
-// declaration of the allowed fields on a KSI indicator or FRR requirement.
-export interface RequirementLike {
-  statement?: string;
-  note?: string;
-  notes?: string[];
-  following_information?: string[];
-  following_information_bullets?: string[];
-  terms?: string[];
-  updated?: UpdatedEntry[];
-  varies_by_class?: Partial<Record<ContentClassKey, ClassContent>>;
-}
-
 export interface RuleSchemaReference {
   name: string;
   url: string;
@@ -130,6 +110,7 @@ export interface RuleNotification {
   method: "email" | "form" | "update" | "varies" | "web";
   target: string;
   name: string;
+  notes?: string[];
   url?: string;
   optional?: boolean;
 }
@@ -139,9 +120,6 @@ export type Requirement = {
   following_information?: string[];
   following_information_bullets?: string[];
   danger?: string;
-  note?: string;
-  notes?: string[];
-  related?: string[];
   reference?: string;
   reference_url?: string;
   reference_url_web_name?: string;
@@ -153,7 +131,6 @@ export type Requirement = {
   examples?: Array<{ id: string; key_tests: string[]; examples: string[] }>;
   notification?: RuleNotification[];
   controls?: string[];
-  terms?: string[];
   updated: UpdatedEntry[];
 } & ClassContent & { varies_by_class?: RequirementByClass };
 
@@ -164,15 +141,11 @@ export type KsiIndicator = ClassContent & {
   reference?: string;
   reference_url?: string;
   updated: UpdatedEntry[];
-  terms?: string[];
 };
 
 export interface KsiTheme {
-  id: string;
   name: string;
   web_name: string;
-  short_name: string;
-  status: DocumentStatus;
   indicators: Record<string, KsiIndicator>;
 }
 
@@ -191,10 +164,8 @@ export interface FrrSubsetDefinition {
 
 type DocumentInfo = {
   name: string;
-  short_name: string;
   web_name: string;
   purpose: string;
-  status: DocumentStatus;
 };
 
 type EffectiveInfo<T extends object> =
@@ -233,6 +204,8 @@ export interface ControlData extends ControlClassData {
 
 export interface DatasetMeta {
   generated: boolean;
+  overlay?: boolean;
+  overlay_name?: string;
   baseline: string;
   source: string;
   profiles: Partial<Record<"20x" | "rev5", ClassKey[]>>;
@@ -264,24 +237,4 @@ export interface RulesDocument {
   >;
   KSI: Record<string, KsiTheme>;
   CTL?: Record<string, Record<string, ControlData>>;
-}
-
-export interface ValidationIssue {
-  id: string;
-  location: string;
-  message: string;
-}
-
-export interface IdAlignmentIssue {
-  path: string;
-  parent: string;
-  oldKey: string;
-  newKey: string;
-  status: "fixed" | "skipped_collision";
-}
-
-export interface PropertyOrderIssue {
-  path: string;
-  actualOrder: string[];
-  expectedOrder: string[];
 }

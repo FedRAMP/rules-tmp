@@ -1,10 +1,16 @@
 # Instructions for rules analysis
 
+**Use the Consolidated Rules for 2026 by default.** The [Phase 4 pilot overlay](20x-phase4-pilot-rules.json) applies only to cloud service offerings participating in the FedRAMP 20x Phase 4 pilots. If participation in the relevant pilot is unknown, use the consolidated rules alone. A matching certification type or class does not establish participation.
+
+For a confirmed participant, start with the consolidated rules and apply only the overlay entries that cover the offering’s pilot and profile. When citing an overlay definition, rule, or KSI, identify it as pilot-specific. For all other offerings, use the consolidated rules and their profile exports without importing pilot definitions, requirements, or indicators.
+
 For a provider question, download the JSON for the certification type and class from [Latest Rules](https://www.fedramp.gov/2026/sources/rules/). The same page lists definitions and the consolidated dataset for other actors or cross-profile analysis. Use the [narrative index](https://www.fedramp.gov/2026/llms.txt) for process guidance. The [agent guide](https://www.fedramp.gov/2026/sources/#agents) explains how to read and cite the two sources together.
 
 For analysis of the consolidated source, use the [consolidated rules](fedramp-consolidated-rules.json) and [Draft 2020-12 schema](schemas/fedramp-consolidated-rules.schema.json) from the revision under review. For a branch question, use the checkout. Upstream `main` holds the latest rules source. To reproduce a published release, use the rules and schema from its release ZIP. Record the release name (`info.meta.baseline` + `.v` + `info.version`), `info.last_updated`, and the commit when comparing revisions.
 
 Analysis is read-only by default. For consolidated data, parse the JSON and validate it against the matching consolidated schema before relying on automated results. If validation fails or cannot run, identify the limitation. For edits, tooling work, or a branch changelog, follow the [maintenance instructions](tools/AGENTS-TOOLS.md).
+
+For [source validation](tools/README.md#checks), run `bun run check` in `tools/` after [setup](tools/README.md#setup). Add `--format json` for the selected and completed checks, unavailable work, input hashes and exact findings. The command checks both documents independently, with overlay-first lookup only for pilot-specific references. Verify `schema.validate` completed on the relevant input and inspect both its direct findings and any `schemaErrors` grouped under contextual findings. Completion alone does not imply schema validity. Exit `1` reports defects and `2` means verification was incomplete. Keep unrelated findings visible. The [push workflow](.github/workflows/check.yml) runs `bun run test:all` on every push. [Hosted verification](TEST-HOSTED.md) remains separate.
 
 ## Find a record
 
@@ -15,16 +21,18 @@ IDs are object keys. Read the entire entry and its enclosing metadata.
 | Dataset | `info` | Release metadata, profiles, and any default artifacts |
 | Definitions | `FRD.data.<bucket>.<id>` | `FRD.info`, term, definition, aliases (`alts`), notes, references |
 | Process rules | `FRR.<process>.data.<bucket>.<subset>.<id>` | Process `info`, subset declaration, rule audience and supporting information |
-| Key Security Indicators | `KSI.<theme>.indicators.<id>` | Theme status, capability statement and effective force |
+| Key Security Indicators | `KSI.<theme>.indicators.<id>` | Theme key and name, capability statement and effective force |
 | Rev5 controls, when present | `CTL.<family>.<id>` | Guidance, parameters, class forces and annual assessment flags |
 
 For example, `jq -e '.FRR.AFC.data.all.FRP["AFC-FRP-VRE"]' fedramp-consolidated-rules.json` retrieves the complete rule. Use the dataset's definition where a term is defined.
+
+Read [`notes`](README.md#notes) as an ordered array of one or more strings on definitions, rules, individual notifications, and indicators. The field is optional. A class-specific `notes` array replaces the common array in full. Keep notification notes with their own notification.
 
 ## Interpret a rule
 
 1. Identify the certification type, path, class, affected party, and date relevant to the question. For FRD and FRR, read shared `all` content and the matching `20x` or `rev5` bucket. The certification type value for Rev5 is `Rev5`.
 2. For FRR, start with the common subset declaration under `info.subsets`. For rules in a framework bucket, also read that framework’s subset declaration. Check the subset’s `applicability.types`, `paths`, `classes`, and `affects`, and the rule’s own `affects`. A class-level `applicable` value of true includes that class, false excludes it, and omission inherits subset membership.
-3. Read FRD/FRR document status and effective metadata (common or framework-specific), or theme status for KSI. Distinguish required, optional, and future adoption. Check obtain, maintain, optional-adoption, and grace dates, comments and warnings, and any entry or class effective date.
+3. For FRD and FRR, read `info.effective` or the applicable `info.<type>.effective`. Check obtain, maintain and grace dates, comments and warnings when present. An empty `effective` object supplies no dates. Determine applicability separately. For FRR and KSI, also check entry and class `effective_date` values.
 4. For FRR and KSI, resolve each field from the selected lowercase class entry in `varies_by_class`. A supplied field replaces the entire common value, including a list or object. Omitted fields inherit common content. Read the resulting statement, force, timeframes, supporting information, and artifacts together. Use dataset default artifacts only when present. Each applicable FRR class and each KSI class A–D requires an effective statement and force. [Worked examples and class metadata](README.md#class-specific-metadata)
 5. Preserve the force of the statement. MUST and MUST NOT are binding, SHOULD and SHOULD NOT allow justified exceptions, and MAY permits a choice. A secondary obligation can depend on taking that choice. For example, if a provider MAY do X and MUST do Y if it does X, Y is required only when the provider chooses X.
 6. For CTL, compare each B–D force with the class control list in `FRR.FRC.data.rev5.CSF.FRC-CSF-BSL` and each annual flag with the corresponding list in `FRR.IVV.data.rev5.CSF.IVV-CSF-AIA`. Both lists are at `varies_by_class.<class>.rev5_controls_list`. A false annual flag means the control is absent from that list. Preserve common and class-specific guidance and parameters. [Control IDs, enhancements, and assessment flags](README.md#rev5-control-metadata)
