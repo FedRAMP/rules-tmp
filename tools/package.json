@@ -8,7 +8,7 @@
     "pack:validation": "bash scripts/pack-validation.sh",
     "check": "bun --no-install ./validation/src/cli.ts rules --config ./configs/validation.json",
     "check:rules": "bun run --silent check",
-    "test": "bun run --silent test:all",
+    "test": "bash scripts/test.sh",
     "test:unit": "bun test --path-ignore-patterns '**/suite.test.ts' --path-ignore-patterns '**/portability.test.ts' --path-ignore-patterns '**/validation/tests/integration.test.ts' ./validation/tests/ ./ci/tests/",
     "test:all": "bun --no-install ./validation/src/cli.ts all --config ./configs/validation.json",
     "test:full": "bun --no-install --no-env-file ./ci/full.ts full",

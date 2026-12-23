@@ -4,6 +4,8 @@ Run commands from `tools/` after [setup](../README.md#setup). The [command list]
 
 ## Reading results
 
+For individual test names and timings, run `bun test` or `bun run test`. The [host suite](../ci/tests/suite.test.ts) registers [five additional offline tests](../ci/tests/offline.ts) during native discovery. They share one source snapshot across source validation, validator cases and output verification. The structured runner sets `RULES_TEST_CONFIG` on its child suites and runs these checks itself, so each runs once. Use `test:all` for CI's explicit suite membership, skipped-test checks and detailed exit codes.
+
 ```sh
 work=$(mktemp -d)
 bun run --silent check --format both > "$work/rules.json"

@@ -91,7 +91,7 @@ export function executeJob(id: string, cmd: string[], cwd: string, config?: stri
 
 // Compiler and Bun tests have independent outcomes. Neither gates loading
 // sources or the mutation pass. No shell scripts, globs or test discovery.
-export function jobPlan(toolsProject?: string, toolsTests?: string) {
+export function compilerPlan(toolsProject?: string) {
   const compiler = [
     process.execPath,
     "--no-install",
@@ -104,6 +104,11 @@ export function jobPlan(toolsProject?: string, toolsTests?: string) {
   // 23A. A package-only compiler misses the host exporter and reports.
   // Other consumers need no sibling checkout or host project.
   if (toolsProject) plan.set("tools.project-typecheck", [...compiler, "--project", toolsProject]);
+  return plan;
+}
+
+export function jobPlan(toolsProject?: string, toolsTests?: string) {
+  const plan = compilerPlan(toolsProject);
   plan.set("tools.tests", [process.execPath, "test", "./tests/suite.test.ts"]);
   if (toolsTests) plan.set("tools.project-tests", [process.execPath, "test", toolsTests]);
   return plan;

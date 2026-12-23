@@ -40,18 +40,19 @@ Each Bun project keeps its own package manifest, lock and TypeScript configurati
 
 ## Checks
 
-Use `bun run test:all` for offline work and `bun run test:full` to reproduce the [main and PR workload](../.github/workflows/check.yml). Bare `bun test` uses discovery and skips parts of both workloads.
+Use `bun test` or `bun run test` for offline work. Both show each test and its timing as it runs. Use `bun run test:all` for the structured offline report and `bun run test:full` to reproduce the [main and PR workload](../.github/workflows/check.yml).
 
 | Command | Scope |
 | --- | --- |
 | `bun run check` (also `check:rules`) | Check the configured consolidated source, then the pilot-specific overlay. Validate schema, semantics, citations, controls, history, ID order and formatting. |
+| `bun test` or `bun run test` | Run the Bun tests, both TypeScript checks, both source validations, the validator catalog and generated cases, and export and release checks. |
 | `bun run test:unit` | Run local Bun tests, including `ci/tests/integration.test.ts`. Skip the validator integration and portability tests, typechecks and aggregate suite entry points. |
 | `bun run test:tools` | Typecheck both projects, run the explicit tests and packed consumer, catalog and short seeded pass. The source result remains separately visible. |
 | `bun run test:exports` | Check definitions, provider profiles, enriched exports and unsupported requests. |
 | `bun run test:release` | Check consolidated changelog, source agreement, pending versions and readable/compact JSON pairs. |
 | `bun run test:outputs` | Run every consolidated source check and both groups of output checks against one build. |
 | `bun run typecheck` | Run the TypeScript compiler without emitting files. |
-| `bun run test:all` (also `bun run test`) | Run both explicit suites and all offline checks. Output checks share a temporary build. The host tests use a separate disposable release candidate. |
+| `bun run test:all` | Run the same offline checks with explicit test entry points, completion checks and a combined report. Output checks share a temporary build. The host tests use a separate disposable release candidate. |
 | `bun run test:full` | Include the offline workload, 48 generated cases, complete ZIP inventory, Git comparison, live links and workflow lint. |
 | `bun run test:integration` | Check sources and compare consolidated content, version and planned date with a Git revision. |
 | `bun run test:links` | Check sources and inspect links in both datasets. This sends unauthenticated HTTP requests to public addresses. |
@@ -64,7 +65,9 @@ bun run test:integration --base origin/main --as-of 2026-12-23
 bun run test:links --format json
 ```
 
-Use `--format json` for machine output or `--format both` to keep diagnostics on stderr. Status 0 means successful completion, 1 means defects and 2 means incomplete work. Inspect the baseline, unavailable checks, findings and nested `schemaErrors`. [Reading results and replaying builds](docs/validation.md#reading-results)
+Use Bun's file or name filters to focus a local run. For example, `bun test ./ci/tests/suite.test.ts -t '^offline '` runs the five additional checks. The native commands use Bun's exit status.
+
+For validator reports, use `--format json` for machine output or `--format both` to keep diagnostics on stderr. For compatibility, `bun run test` sends `--format`, `--project`, `--build`, `--keep-build` and `--seed` to `test:all`. Validator status 0 means successful completion, 1 means defects and 2 means incomplete work. Inspect the baseline, unavailable checks, findings and nested `schemaErrors`. [Reading results and replaying builds](docs/validation.md#reading-results)
 
 ```sh
 work=$(mktemp -d)

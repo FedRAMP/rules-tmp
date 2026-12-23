@@ -237,8 +237,9 @@ metadata with its source rules. The maintenance tools perform these additional
 checks; schema validity alone does not prove source agreement or compliance.
 
 For local [setup](tools/README.md#setup) and [validation](tools/README.md#checks),
-run `bun run check` in `tools/` for fast source feedback. Run `bun run test:all`
-for offline tooling, export and consolidated release checks. The
+run `bun run check` in `tools/` for fast source feedback. Use `bun test` or
+`bun run test` for all offline checks with per-test timings. Use
+`bun run test:all` for the combined validation report. The
 [validation workflow](.github/workflows/check.yml) runs these on every branch push.
 For pushes and PRs to main and manual validation, it runs `bun run test:full`
 to add [integration, workflow and live link checks](tools/docs/validation.md#full-validation). See [fork verification](tools/docs/verification.md) for local and hosted results.

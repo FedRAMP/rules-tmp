@@ -57,6 +57,12 @@ export async function runTools(
   return runShared(configPath, selection, input, opts, await openRules(configPath));
 }
 
+// Native Bun tests already run the two test suites. Reuse their source
+// session for the catalog without launching either test process again.
+export function runCatalog(configPath: string, sources: Awaited<ReturnType<typeof openRules>>) {
+  return runShared(configPath, "catalog", {}, options("catalog", {}), sources);
+}
+
 // The host's full suite uses the same session, jobs, catalog and output build.
 export function runExtended(
   configPath: string,
