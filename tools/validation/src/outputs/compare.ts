@@ -66,6 +66,21 @@ export function differences(
     const at = output.at(path);
     const parent = output.at(path.slice(0, path.lastIndexOf("/")));
     const location = missing ? { ...parent, pointer: path } : at;
+    if (!original && (path === "/info/enriched" || path.startsWith("/info/enriched/"))) {
+      const [, , , section, key] = path.split("/");
+      issues.push({
+        code,
+        severity: "error",
+        at: location,
+        recordId: section === "index" || section === "control_mappings" ? key : undefined,
+        expected: describe(left),
+        actual: describe(right),
+        message: "Incorrect dataset enrichment at " + path + ".",
+        correction:
+          "Rebuild the summary, index and control mappings from the selected records and Rev5 lists.",
+      });
+      return;
+    }
     if (metadata) {
       issues.push({
         code,

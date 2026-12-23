@@ -27,7 +27,7 @@ export function resolveClassContent<
 }
 
 export function getRuleSubsets(
-  document: RulesDocument,
+  document: Pick<RulesDocument, "FRR">,
   location: string,
 ): FrrSubsetDefinition[] {
   const [, sectionKey, , scopeKey, subsetKey] = location.split(".");

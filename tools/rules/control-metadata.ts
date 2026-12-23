@@ -5,7 +5,7 @@ interface ControlMetadataIssue {
   message: string;
 }
 
-const CLASSES = ["b", "c", "d"] as const;
+export const rev5Classes = ["b", "c", "d"] as const;
 const SOURCES = [
   { process: "FRC", id: "FRC-CSF-BSL", kind: "force" },
   { process: "IVV", id: "IVV-CSF-AIA", kind: "yearly" },
@@ -32,7 +32,7 @@ export function collectControlMetadataIssues(
   for (const source of SOURCES) {
     const sourcePath = `FRR.${source.process}.data.rev5.CSF.${source.id}`;
     const rule = document.FRR?.[source.process]?.data?.rev5?.CSF?.[source.id];
-    for (const cls of CLASSES) {
+    for (const cls of rev5Classes) {
       const listPath = `${sourcePath}.varies_by_class.${cls}.rev5_controls_list`;
       const list = rule?.varies_by_class?.[cls]?.rev5_controls_list;
       if (!list || typeof list !== "object" || Array.isArray(list)) {

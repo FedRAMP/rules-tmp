@@ -1,7 +1,7 @@
+import { datasetEnrichment, type Projection } from "./dataset-enrichment";
 import { visitIndicators, visitRequirements } from "./traversal";
 import type { KsiIndicator, Requirement, RulesDocument } from "./types";
 
-type Projection = Pick<RulesDocument, "FRR"> & Partial<Pick<RulesDocument, "KSI">>;
 type Enrichment = { related?: string[]; terms?: string[] };
 type Enriched<T> = T extends Requirement | KsiIndicator
   ? T & { enriched?: Enrichment }
@@ -55,9 +55,9 @@ function definitions(source: RulesDocument) {
   };
 }
 
-// The indexes always cover the entire consolidated source. Only the consolidated
-// projection still has class variants after provider selection and resolution.
-export function enrich<T extends Projection>(source: RulesDocument, projection: T): Enriched<T> {
+// Reference and term matching uses the full source. The dataset inventory and
+// control crosswalk describe only the records in this specific output.
+export function enrich<T extends Projection>(source: RulesDocument, projection: T) {
   const findReferences = references(source);
   const findTerms = definitions(source);
   const output = structuredClone(projection);
@@ -76,5 +76,7 @@ export function enrich<T extends Projection>(source: RulesDocument, projection: 
   }
   visitRequirements(output, ({ id, requirement }) => annotate(id, requirement));
   visitIndicators(output, ({ id, indicator }) => annotate(id, indicator));
-  return output as Enriched<T>;
+  const enriched = datasetEnrichment(output);
+  Object.assign(output.info, { enriched });
+  return output as Enriched<T> & { info: { enriched: typeof enriched } };
 }

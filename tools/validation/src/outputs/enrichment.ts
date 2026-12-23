@@ -1,5 +1,6 @@
-import { object, parts } from "../core/json";
+import { object } from "../core/json";
 import { fields, type Records } from "../fedramp/records";
+import { expectedDataset, projected } from "./dataset-enrichment";
 import { expected, generator, type Profile } from "./profiles";
 
 // Check literal occurrences independently of the exporter's compiled patterns.
@@ -21,6 +22,7 @@ export function expectedEnriched(records: Records, profile?: Profile) {
   const output = structuredClone(
     profile ? expected(records, profile) : { ...root, info: { ...info, meta } },
   );
+  if (object(output.info)) output.info.enriched = expectedDataset(records, output, profile);
   const entries = [...records.rules, ...records.indicators];
   const ids = entries.map((entry) => entry.id).sort();
   const common = new Set(
@@ -29,8 +31,8 @@ export function expectedEnriched(records: Records, profile?: Profile) {
   const glossary = [...records.claims];
   for (const record of entries) {
     // The independent projection already resolved inheritance and membership.
-    const entry = parts(record.pointer).reduce<unknown>((node, key) => fields(node)[key], output);
-    if (!object(entry)) continue;
+    const entry = projected(output, record);
+    if (!entry) continue;
     const texts: string[] = [];
     for (const part of [entry, ...Object.values(fields(entry.varies_by_class))]) {
       const { statement, notes } = fields(part);

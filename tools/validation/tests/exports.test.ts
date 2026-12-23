@@ -190,6 +190,67 @@ test("enrichment uses the full index and only the text included in the projectio
   expect(records.source.value).toEqual(JSON.parse(JSON.stringify(d)));
 });
 
+test("class-independent rules retain their common force in the consolidated inventory", () => {
+  const d = document();
+  d.FRR.ABC.info.subsets.DEF.applicability.classes = [];
+  const { info } = JSON.parse(JSON.stringify(expectedEnriched(index(d))));
+  expect(info.enriched.index["ABC-DEF-ONE"].force).toBe("MUST");
+  expect(info.enriched.summary.rules).toEqual({ total: 3, MUST: 3 });
+});
+
+test("independent crosswalks use the source lists and distinguish references outside a baseline", () => {
+  const d = document();
+  Object.assign(d.FRR.FRC.data.rev5.CSF["FRC-CSF-BSL"], { controls: ["ac-1.1", "ac-01.01"] });
+  Object.assign(d.KSI.ABC.indicators["KSI-ABC-ONE"], { controls: ["ac-1.1"] });
+  // A defective CTL flag must not change the expected crosswalk.
+  d.CTL.AC["AC-01"].assess_yearly_by_class.b = false;
+  const records = index(d);
+  const all = JSON.parse(JSON.stringify(expectedEnriched(records))).info.enriched;
+  expect(all.control_mappings["AC-01-01"]).toEqual({
+    oscal_id: "ac-1.1",
+    rules: ["FRC-CSF-BSL"],
+    indicators: ["KSI-ABC-ONE"],
+    by_class: {
+      b: { baseline: false, assess_yearly: false },
+      c: { baseline: true, assess_yearly: true },
+      d: { baseline: true, assess_yearly: true },
+    },
+  });
+  const wanted = expectedEnriched(records, b);
+  const edited = JSON.parse(JSON.stringify(wanted));
+  const { summary, index: entries, control_mappings } = edited.info.enriched;
+  expect(summary.controls).toEqual({ total: 1, baseline: 1, assess_yearly: 1 });
+  expect(entries["AC-01-01"]).toBeUndefined();
+  expect(entries["FRC-CSF-BSL"].controls).toEqual(["AC-01-01"]);
+  expect(control_mappings).toEqual({
+    "AC-01": { oscal_id: "ac-1", baseline: true, assess_yearly: true },
+    "AC-01-01": {
+      oscal_id: "ac-1.1",
+      rules: ["FRC-CSF-BSL"],
+      baseline: false,
+      assess_yearly: false,
+    },
+  });
+  summary.rules.total++;
+  entries["AC-01"].path = "/CTL/AC/AC-01-01";
+  delete control_mappings["AC-01-01"].baseline;
+  expect(differences(wanted, index(edited).source)).toMatchObject([
+    { at: { pointer: "/info/enriched/summary/rules/total" }, expected: 2, actual: 3 },
+    {
+      recordId: "AC-01",
+      at: { pointer: "/info/enriched/index/AC-01/path" },
+      expected: "/CTL/AC/AC-01",
+      actual: "/CTL/AC/AC-01-01",
+    },
+    {
+      recordId: "AC-01-01",
+      at: { pointer: "/info/enriched/control_mappings/AC-01-01/baseline" },
+      expected: false,
+      actual: "(absent)",
+    },
+  ]);
+});
+
 test("controls follow the baseline even if a MUST filter disagrees", () => {
   const d = document();
   const ctl = d.CTL.AC;

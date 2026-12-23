@@ -123,7 +123,11 @@ test("a resolved provider rule can cite an omitted rule without carrying other c
   const project = (key: "a" | "b") => {
     const resolved = resolveClassContent(data.all.DEF["ABC-DEF-ONE"], key);
     const DEF = { "ABC-DEF-ONE": resolved };
-    const result = enrich(source, { FRR: { ABC: { info, data: { all: { DEF } } } } });
+    const result = enrich(source, {
+      info: { ...source.info, meta: { ...source.info.meta, profiles: { "20x": [key] } } },
+      FRR: { ABC: { info, data: { all: { DEF } } } },
+    });
+    expect(Object.keys(result.info.enriched.index)).toEqual(["ABC-DEF-ONE"]);
     return result.FRR.ABC.data.all.DEF["ABC-DEF-ONE"];
   };
   expect(project("a").enriched).toEqual({ related: ["ABC-DEF-TWO"], terms: ["FRD-MRD"] });
@@ -131,6 +135,97 @@ test("a resolved provider rule can cite an omitted rule without carrying other c
     related: ["ABC-DEF-TWO", "KSI-ABC-A01"],
     terms: ["FRD-ACV", "FRD-VUL"],
   });
+});
+
+test("the inventory resolves applicable forces and counts each record and schema once", () => {
+  const source: RulesDocument = fixture();
+  const process = source.FRR.ABC!;
+  process.info.tag = "assurance";
+  process.info.subsets = {
+    DEF: {
+      name: "Delivery",
+      description: "Test",
+      applicability: {
+        types: ["20x"],
+        paths: ["Program"],
+        affects: ["Providers"],
+        classes: ["A", "B"],
+      },
+    },
+  };
+  const schema = { name: "Example", url: "https://example.org/schema" };
+  const group = process.data.all!.DEF!;
+  Object.assign(group["ABC-DEF-ONE"]!, {
+    force: "MAY",
+    varies_by_class: {
+      a: { applicable: false },
+      b: { schema, artifacts: { all: ["report"] } },
+      c: { applicable: true, force: "MUST", schema },
+    },
+  });
+  Object.assign(group["ABC-DEF-TWO"]!, { force: "MUST", schema });
+  const ksi = source.KSI.ABC!.indicators["KSI-ABC-A01"]!;
+  ksi.force = "SHOULD";
+  ksi.varies_by_class = { b: { force: "MUST" } };
+  const { index, summary } = enrich(source, source).info.enriched;
+  expect(Object.keys(index)).toHaveLength(9);
+  expect(index["FRD-PRV"]).toEqual({
+    kind: "FRD",
+    name: "Provider",
+    alts: ["providers"],
+    path: "/FRD/data/all/FRD-PRV",
+  });
+  expect(index["ABC-DEF-ONE"]).toEqual({
+    kind: "FRR",
+    name: "Ignore A+B",
+    path: "/FRR/ABC/data/all/DEF/ABC-DEF-ONE",
+    ruleset: "ABC",
+    subset: "DEF",
+    category: "assurance",
+    force_by_class: { b: "MAY", c: "MUST" },
+  });
+  expect(index["KSI-ABC-A01"]).toEqual({
+    kind: "KSI",
+    name: "Example",
+    path: "/KSI/ABC/indicators/KSI-ABC-A01",
+    theme: "ABC",
+    force_by_class: { a: "SHOULD", b: "MUST", c: "SHOULD", d: "SHOULD" },
+  });
+  expect(summary).toEqual({
+    definitions: 6,
+    rulesets: 1,
+    rules: { total: 2, MUST: 1, varies_by_class: 1 },
+    themes: 1,
+    indicators: { total: 1, varies_by_class: 1 },
+    controls: { total: 0 },
+    rules_with_artifacts: 1,
+    rules_with_notifications: 1,
+    rules_with_schemas: 2,
+    distinct_schemas: 1,
+    by_ruleset: { ABC: { total: 2, MUST: 1, varies_by_class: 1 } },
+    by_theme: { ABC: { total: 1, varies_by_class: 1 } },
+  });
+});
+
+test("crosswalks keep distinct enhancements and include only the exported records", () => {
+  const source: RulesDocument = fixture();
+  const group = source.FRR.ABC!.data.all!.DEF!;
+  group["ABC-DEF-ONE"]!.controls = ["ca-07", "ac-17.3", "ac-017.03", "ac-17"];
+  group["ABC-DEF-TWO"]!.controls = ["ca-7"];
+  source.KSI.ABC!.indicators["KSI-ABC-A01"]!.controls = ["ac-17.03", "ca-7"];
+  const profile = { info: source.info, FRR: source.FRR, KSI: source.KSI };
+  const { index, control_mappings } = enrich(source, profile).info.enriched;
+  expect(index["ABC-DEF-ONE"]!.controls).toEqual(["AC-17", "AC-17-03", "CA-07"]);
+  expect(control_mappings).toEqual({
+    "AC-17": { oscal_id: "ac-17", rules: ["ABC-DEF-ONE"] },
+    "AC-17-03": { oscal_id: "ac-17.3", rules: ["ABC-DEF-ONE"], indicators: ["KSI-ABC-A01"] },
+    "CA-07": {
+      oscal_id: "ca-7",
+      rules: ["ABC-DEF-ONE", "ABC-DEF-TWO"],
+      indicators: ["KSI-ABC-A01"],
+    },
+  });
+  expect(group["ABC-DEF-ONE"]!.controls).toEqual(["ca-07", "ac-17.3", "ac-017.03", "ac-17"]);
 });
 
 test("the CLI rejects invalid enrichment requests without writing JSON", () => {

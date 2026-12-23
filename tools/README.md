@@ -96,6 +96,36 @@ bun export-profile.ts rev5 C --enriched
 bun export-profile.ts consolidated --enriched
 ```
 
+#### Dataset metadata
+
+Each enriched file has three [generated fields](rules/dataset-enrichment.ts) under `info.enriched`. They describe the records in that file after profile selection and class resolution.
+
+| Field | How to use it |
+| --- | --- |
+| `summary` | Read counts of definitions, rulesets, rules, themes, indicators and controls. Use `rules`, `indicators`, `by_ruleset` and `by_theme` for totals and counts by force. |
+| `index` | Look up a record by ID. Each entry has a `kind` (FRD, FRR, KSI or CTL), a display `name` and a JSON Pointer `path` into this file. Search or filter by definition aliases, category, ruleset, subset, theme, family, force or normalized control IDs where available. |
+| `control_mappings` | Look up a control by CTL ID. Each entry has an `oscal_id` and lists the IDs of any linked `rules` and `indicators`. Follow those IDs through `index` to read the records. |
+
+For example, these lookups in the 20x Class B export find a rule and the records mapped to CA-07.
+
+```js
+const { summary, index, control_mappings } = data.info.enriched;
+summary.rules.total;              // 160
+index["IEC-CSO-EFI"].path;        // "/FRR/IEC/data/all/CSO/IEC-CSO-EFI"
+control_mappings["CA-07"].rules;  // ["CCM-OCR-AVL", "CCM-QTR-ACT", "CCM-QTR-MTG"]
+control_mappings["CA-07"].indicators; // ["KSI-MLA-EVC"]
+```
+
+Each rule or indicator counts once. A single effective force appears as `force`. When the force differs across applicable classes, the consolidated index gives `force_by_class` and the summary counts the record once under `varies_by_class`. A record without a force counts as `unspecified`. Missing force counts are zero. The totals describe the file inventory. An offering's progress also depends on applicability and implementation evidence.
+
+`rules_with_artifacts`, `rules_with_notifications` and `rules_with_schemas` count rules with explicit content, including class variants in the consolidated file. Dataset defaults do not increase the counts. `distinct_schemas` counts unique schema URLs on those rules.
+
+The index normalizes explicit `controls` arrays to sorted, unique CTL IDs. For example, `ac-17.3` maps to `AC-17-03`, separate from `AC-17`. The reverse crosswalk includes all referenced IDs and all exported CTL records. It omits empty link arrays. Only explicit mappings create links. The baseline and annual assessment lists determine membership separately.
+
+In Rev5 profiles, `baseline` and `assess_yearly` are booleans on each mapping and counts under `summary.controls`. The consolidated file groups both values under `by_class.b`, `by_class.c` and `by_class.d`. The 20x profiles omit these flags and counts. In every file `summary.controls.total` counts exported CTL records. A linked control can be outside the selected baseline and have no entry in `index`.
+
+#### Record metadata
+
 The [enrichment module](rules/enrichment.ts) adds an `enriched` object to each FRR rule or KSI indicator with at least one match. Each array contains sorted, unique IDs. Empty arrays and empty `enriched` objects are omitted.
 
 - `enriched.related` lists exact, standalone rule and KSI IDs from the consolidated source, excluding the record itself. A reference can point outside a provider profile without adding the cited record to it.

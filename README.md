@@ -159,9 +159,11 @@ orders numeric versions first, then dated history by date and sequence.
 Read short names from object keys, such as `FRD`, `AFC` in `FRR.AFC` and
 `IAM` in `KSI.IAM`. The schema rejects `short_name`, document and theme
 `status`, and theme `id`. Indicator IDs remain the keys under `indicators`.
-The [enriched exports](tools/README.md#enriched-json) add an optional `enriched`
-object to FRR rules and KSI indicators. Its `related` and `terms` arrays come
-from statements and notes. The source and standard exports omit this object.
+The [enriched exports](tools/README.md#enriched-json) provide counts, a record
+index and a control crosswalk under `info.enriched`. Each index path is a JSON
+Pointer into the same file. FRR rules and KSI indicators can also have an
+`enriched` object with `related` and `terms` arrays derived from statements
+and notes. The source and standard exports omit all generated enrichment.
 Use the matching consolidated file to look up
 referenced rules outside a provider profile and the matching definitions file
 to look up FRD IDs. A citation alone does not establish applicability.
