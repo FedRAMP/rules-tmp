@@ -11,7 +11,9 @@ bun run --silent test:all --keep-build "$work/build" --format both > "$work/all.
 bun run --silent test:outputs --build "$work/build" --format both > "$work/outputs.json"
 ```
 
-Inspect each exit status. A clean source run can have empty stderr. A warning can coexist with success. Exit 1 indicates defects, and 2 means some work could not complete. Preserve both diagnostics and the JSON result on failures.
+A clean `bun check` run prints a summary on stderr with elapsed validation time, the checks completed per source and the areas covered. Use `--format json` for just the structured report on stdout or `--format both` to keep the human-readable output on stderr as well.
+
+Inspect each exit status. Warnings can coexist with success and appear in place of the clean summary. Exit 1 indicates defects, and 2 means some work could not complete. Preserve both diagnostics and the JSON result on failures.
 
 - **Sources** — Compare each input's SHA-256, selected and completed checks and unavailable work. Inspect direct `schema.validate` errors and nested `schemaErrors` even when validation completed. The report includes JSON Pointers and locations. Two dots (`··`) in a spacing excerpt mark two spaces.
 - **Tools** — Inspect `baseline` separately, each compiler and test job, and the catalog's missed, unexpected, false-positive, gap and failure counts. A clean tools run alone does not establish source validity.

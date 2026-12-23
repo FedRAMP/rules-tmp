@@ -33,15 +33,14 @@ beforeEach(async () => {
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-function cli(format: "json" | "text" | "both") {
+function cli(format?: "json" | "text" | "both") {
   return Bun.spawnSync([
     process.execPath,
     resolve(import.meta.dir, "../src/cli.ts"),
     "rules",
     "--config",
     file,
-    "--format",
-    format,
+    ...(format ? ["--format", format] : []),
   ]);
 }
 
@@ -58,7 +57,16 @@ test("dual output preserves the exact structured and human reports and process s
     const report = await runRules(file);
     expect(p.exitCode).toBe(status);
     expect(JSON.parse(p.stdout.toString())).toEqual(report.result);
-    expect(p.stderr.toString().trimEnd()).toBe(renderText(report));
+    const text = p.stderr.toString().trimEnd();
+    if (status === 0) {
+      expect(text).toMatch(
+        /^Rules validation passed · 2 sources · 0 errors · 0 warnings · (\d+ ms|\d+\.\d{2} s)\n/,
+      );
+      const total = report.result.selected.length;
+      expect(text.match(new RegExp(`${total}/${total} checks`, "g"))).toHaveLength(2);
+      expect(text).toContain("input");
+      expect(text).toContain("pilot");
+    } else expect(text).toBe(renderText(report));
   }
 });
 
@@ -111,7 +119,7 @@ const misplaced = {
   },
 };
 
-test("a consolidated-only run is quiet, consumes explicit inputs and ignores other files", async () => {
+test("the default summary counts only configured rule sources and leaves stdout empty", async () => {
   await write("config", { ...config, sources: [base] });
   await write("pilot", "{");
   const report = await runRules(file);
@@ -123,9 +131,15 @@ test("a consolidated-only run is quiet, consumes explicit inputs and ignores oth
   ]);
   expect(report.result.status).toBe(0);
   expect(renderText(report)).toBe("");
-  const p = cli("text");
+  const p = cli();
   expect(p.exitCode).toBe(0);
-  expect(p.stdout.length + p.stderr.length).toBe(0);
+  expect(p.stdout.length).toBe(0);
+  const text = p.stderr.toString();
+  expect(text).toContain("Rules validation passed · 1 source ·");
+  expect(text).toContain("input");
+  expect(text).not.toContain("pilot");
+  expect(text).toContain("Checked JSON, schema");
+  expect(text).not.toContain("\x1b");
 });
 
 test("reject ambiguous identities, invalid base links and unregistered check selections", async () => {
