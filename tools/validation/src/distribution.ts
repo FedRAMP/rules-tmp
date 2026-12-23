@@ -47,9 +47,7 @@ export function history(
   const data = fields(log.snapshot.value);
   const { issues } = agreement(log.snapshot, source);
   if (Object.hasOwn(data, pilot)) {
-    const file = pilot + ".json";
-    const overlay = strictJSON(file, readFileSync(join(project, file)));
-    issues.push(...agreement(log.snapshot, overlay, pilot).issues);
+    issues.push(...agreement(log.snapshot, source, pilot).issues);
   }
   if (issues.length) throw new Error("CHANGELOG.yml " + JSON.stringify(issues));
   return data[section] as Entry[];

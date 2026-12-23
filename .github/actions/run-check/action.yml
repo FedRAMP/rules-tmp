@@ -33,4 +33,5 @@ runs:
       env:
         REPORT_URL: ${{ steps.report.outputs.artifact-url }}
         COMMAND: ${{ inputs.command }}
-      run: python3 -I -B "$GITHUB_ACTION_PATH/summary.py" >> "$GITHUB_STEP_SUMMARY"
+      working-directory: tools
+      run: bun --no-install --no-env-file ./ci/report.ts summary >> "$GITHUB_STEP_SUMMARY"

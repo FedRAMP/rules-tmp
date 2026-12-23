@@ -31,6 +31,7 @@ runs:
       shell: bash
       env:
         CANDIDATE_DIGEST: ${{ inputs.digest }}
+      working-directory: tools
       run: |
-        python3 -I -B tools/release/candidate.py check "$RUNNER_TEMP/candidate" \
+        bun run --silent release:check --build "$RUNNER_TEMP/candidate" \
           --commit "$GITHUB_SHA" --digest "$CANDIDATE_DIGEST"

@@ -50,6 +50,23 @@ async function main() {
     return;
   }
   const report = await runOutputs(config, "outputs", { project, build: dir });
+  try {
+    const members = inspect(candidate);
+    if (mode === "build" && report.result.status === 0) {
+      for (const [name, data] of members) {
+        const path = join(root, name);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, data, { flag: "wx" });
+      }
+    }
+  } catch (error) {
+    report.result.status = 2;
+    report.result.failures.push({
+      at: { sourceId: "build", pointer: "" },
+      message: String(error),
+      correction: "Check the distribution contents and output directory.",
+    });
+  }
   const json = JSON.stringify(report.result, null, 2) + "\n";
   const human =
     [
@@ -77,15 +94,7 @@ async function main() {
     process.exitCode = report.result.status;
     return;
   }
-  const members = inspect(candidate);
-  if (mode === "build") {
-    for (const [name, data] of members) {
-      const path = join(root, name);
-      mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, data, { flag: "wx" });
-    }
-    console.log(join(dir, candidate.asset));
-  }
+  if (mode === "build") console.log(join(dir, candidate.asset));
 }
 
 main().catch((error) => {

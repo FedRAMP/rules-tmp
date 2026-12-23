@@ -35,7 +35,6 @@ function inputs() {
   const paths = [
     rulesFile,
     "schemas/" + schemaFile,
-    "20x-phase4-pilot-rules.json",
     "CHANGELOG.yml",
     "mise.toml",
     generator,
@@ -49,7 +48,13 @@ function inputs() {
     "tools/validation/bun.lock",
     ".github/workflows/release.yml",
   ];
-  for (const dir of ["tools/src", "tools/validation/src", "tools/release", ".github/actions"]) {
+  for (const dir of [
+    "tools/ci",
+    "tools/src",
+    "tools/validation/src",
+    "tools/release",
+    ".github/actions",
+  ]) {
     const folder = join(project, dir);
     directory(folder);
     for (const path of readdirSync(folder, { recursive: true, encoding: "utf8" }))
@@ -68,10 +73,7 @@ function identity(dir: string, commit: string, original?: ReturnType<typeof inpu
     throw new Error("Invalid release version.");
   const asset = base + "-" + version + ".zip";
   const payload = [asset, "manifest.json", "release-notes.md", "evidence.json", generator];
-  if (
-    readdirSync(dir).length !== payload.length ||
-    readdirSync(join(dir, "tools")).length !== 1
-  )
+  if (readdirSync(dir).length !== payload.length || readdirSync(join(dir, "tools")).length !== 1)
     throw new Error("Unexpected candidate files.");
   const files = new Map(payload.map((name) => [name, read(dir, name)]));
   const json = (name: string) =>
@@ -110,10 +112,8 @@ function identity(dir: string, commit: string, original?: ReturnType<typeof inpu
 
 export async function prepare(dir: string, commit: string) {
   const before = inputs();
-  const exporter = strictJSON(
-    "exporter config",
-    read(project, "tools/fedramp-rules.config.json"),
-  ).value as Record<string, string>;
+  const exporter = strictJSON("exporter config", read(project, "tools/fedramp-rules.config.json"))
+    .value as Record<string, string>;
   if (
     resolve(project, "tools", exporter.rulesFile!) !== join(project, rulesFile) ||
     resolve(project, "tools", exporter.schemaFile!) !== join(project, "schemas", schemaFile)
