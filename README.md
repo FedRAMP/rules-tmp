@@ -53,6 +53,23 @@ the other classes inherit both common notes.
 }
 ```
 
+## Notifications
+
+Omit `notification` from an FRR rule when there are no notifications. If present,
+the array must contain at least one item. Each item requires `party`, `method`,
+`target` and `name`. Both `name` and `target` must contain non-whitespace text.
+
+| Method | Required target |
+| --- | --- |
+| `web`, `form` | Absolute HTTP or HTTPS URL without credentials |
+| `email` | Email address without a `mailto:` prefix |
+| `update`, `varies` | Instructions or a reference identifying where to act |
+
+The same URL requirement applies to `effective.signup_url` when present.
+Enable `uri` and `email` format validation when using the [schema](schemas/fedramp-consolidated-rules.schema.json)
+independently. The [offline checks](tools/docs/validation.md#offline-source-checks)
+also validate destinations without contacting them.
+
 ## Class-Specific Metadata
 
 The meaning of `varies_by_class` depends on the section:

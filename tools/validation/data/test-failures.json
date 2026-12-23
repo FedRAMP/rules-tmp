@@ -1206,6 +1206,68 @@
     ]
   },
   {
+    "id": "notification-contract",
+    "select": "rule",
+    "edit": [
+      {
+        "op": "set",
+        "path": "/notification",
+        "value": [
+          { "party": "FedRAMP", "method": "web", "target": "ftp://example.org", "name": "Web" },
+          { "party": "FedRAMP", "method": "form", "target": "mailto:a@example.org", "name": "Form" },
+          { "party": "FedRAMP", "method": "email", "target": "a..b@example.org", "name": "Mail" },
+          { "party": "FedRAMP", "method": "update", "target": "Update the portal.", "name": " " },
+          { "party": "FedRAMP", "method": "varies", "target": "", "name": "Instructions" }
+        ]
+      }
+    ],
+    "expect": [
+      {
+        "checkId": "schema.validate",
+        "code": "pattern",
+        "severity": "error",
+        "path": "/notification/0/target"
+      },
+      {
+        "checkId": "schema.validate",
+        "code": "pattern",
+        "severity": "error",
+        "path": "/notification/1/target"
+      },
+      {
+        "checkId": "schema.validate",
+        "code": "format",
+        "severity": "error",
+        "path": "/notification/2/target"
+      },
+      {
+        "checkId": "schema.validate",
+        "code": "pattern",
+        "severity": "error",
+        "path": "/notification/3/name"
+      },
+      {
+        "checkId": "schema.validate",
+        "code": "pattern",
+        "severity": "error",
+        "path": "/notification/4/target"
+      }
+    ]
+  },
+  {
+    "id": "signup-url-contract",
+    "select": "definition-header",
+    "edit": [{ "op": "set", "path": "/effective", "value": { "signup_url": "ftp://example.org" } }],
+    "expect": [
+      {
+        "checkId": "schema.validate",
+        "code": "pattern",
+        "severity": "error",
+        "path": "/effective/signup_url"
+      }
+    ]
+  },
+  {
     "id": "web-address",
     "select": "rule",
     "edit": [

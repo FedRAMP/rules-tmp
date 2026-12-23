@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { controlReferences } from "../src/checks/controls";
 import { destinations } from "../src/checks/destinations";
 import { webNames } from "../src/checks/metadata";
-import { check, document, index } from "./fixtures";
+import { compileTarget } from "../src/core/schema";
+import { check, document, index, schema } from "./fixtures";
 
 test("metadata follows the configured role even when a pilot has no local CTL", async () => {
   const base = document(),
@@ -105,4 +106,92 @@ test("offline notification methods select the target syntax and signup links inc
     "/FRD/info/effective/signup_url",
     "/FRR/ABC/info/20x/effective/signup_url",
   ]);
+});
+
+test("the published schema validates each notification method without the source checks", () => {
+  const validate = compileTarget(schema, () => {});
+  const data = document();
+  const rule = data.FRR.ABC.data.all.DEF["ABC-DEF-ONE"];
+  const item = { party: "FedRAMP", method: "web", target: "https://example.gov", name: "Notify" };
+  const accepts = (notification: unknown) => {
+    Object.assign(rule, { notification });
+    return validate(data);
+  };
+  expect(validate(data)).toBe(true);
+  expect(accepts([])).toBe(false);
+  expect(accepts([null])).toBe(false);
+  expect(accepts([item, { ...item, name: " \t" }])).toBe(false);
+  expect(accepts([{ ...item, name: "" }])).toBe(false);
+  for (const method of ["update", "varies"]) {
+    expect(accepts([{ ...item, method, target: "Use the provider's portal." }])).toBe(true);
+    for (const target of ["", " \n", null])
+      expect(accepts([{ ...item, method, target }])).toBe(false);
+  }
+  for (const method of ["web", "form"]) {
+    for (const target of ["http://example.gov", "HTTPS://example.gov:8443/a?b=c#d"])
+      expect(accepts([{ ...item, method, target }])).toBe(true);
+    for (const target of [
+      "example.gov",
+      "ftp://example.gov",
+      "https:///missing-host",
+      "https://user@example.gov/",
+      "https://example.gov/a b",
+      "https://example.gov/%zz",
+    ])
+      expect(accepts([{ ...item, method, target }])).toBe(false);
+  }
+  const email = { ...item, method: "email", target: "team+mail@example.gov" };
+  expect(accepts([item, email])).toBe(true);
+  for (const target of ["mailto:team@example.gov", "team..mail@example.gov", item.target])
+    expect(accepts([item, { ...email, target }])).toBe(false);
+});
+
+test("signup links use the same HTTP(S) contract for common and framework effective blocks", () => {
+  const validate = compileTarget(schema, () => {});
+  const d = document();
+  const common = { signup_url: "https://example.gov/signup" };
+  const local = { signup_url: "http://example.gov" };
+  Object.assign(d.FRD.info, { effective: common });
+  Reflect.deleteProperty(d.FRR.ABC.info, "effective");
+  Object.assign(d.FRR.ABC.info, { "20x": { effective: local }, rev5: { effective: {} } });
+  expect(validate(d)).toBe(true);
+  for (const block of [common, local]) {
+    const saved = block.signup_url;
+    for (const invalid of ["", "subscribe", "ftp://example.gov", "https://"]) {
+      block.signup_url = invalid;
+      expect(validate(d)).toBe(false);
+    }
+    block.signup_url = saved;
+  }
+});
+
+test("one finding per destination or blank field retains the underlying schema errors", async () => {
+  const d = document();
+  const contact = { party: "FedRAMP", method: "web", target: "invalid", name: "Notify" };
+  Object.assign(d.FRR.ABC.data.all.DEF["ABC-DEF-ONE"], {
+    notification: [
+      contact,
+      { ...contact, method: "email", target: "team..mail@example.gov" },
+      { ...contact, method: "form", target: "", name: " " },
+    ],
+  });
+  Object.assign(d.FRD.info.effective, { signup_url: "ftp://example.gov" });
+  const { result } = await check(d);
+  const prefix = "/FRR/ABC/data/all/DEF/ABC-DEF-ONE/notification/";
+  expect(result.findings.map((f) => [f.at.pointer, f.code]).sort()).toEqual([
+    ["/FRD/info/effective/signup_url", "invalid-destination"],
+    [prefix + "0/target", "invalid-destination"],
+    [prefix + "1/target", "invalid-destination"],
+    [prefix + "2/name", "blank-string"],
+    [prefix + "2/target", "blank-string"],
+  ]);
+  for (const f of result.findings) {
+    expect(f.schemaErrors?.length).toBeGreaterThan(0);
+    for (const error of f.schemaErrors!) {
+      expect(error.checkId).toBe("schema.validate");
+      expect(error.at).toEqual(f.at);
+    }
+  }
+  const web = result.findings.find((f) => f.at.pointer === prefix + "0/target");
+  expect(web?.schemaErrors?.map((e) => e.code).sort()).toEqual(["format", "pattern"]);
 });

@@ -29,7 +29,7 @@ In addition to the schema, `bun run check` applies these rules separately to eac
 - A class outside all covering declarations needs `applicable: true` for its override to take effect. An exclusion must contain only `applicable: false`. Class mentions are checked in override statements, notes, supporting text and bullets.
 - In FRD definitions and notes, FRR rule text and KSI statements, notes and supporting text, citations must use the current display name of the cited rule or indicator. Use [repair previews](../README.md#fixes) for names and order. Resolve applicability and other semantic findings manually.
 - FRR and KSI control references use [NIST SP 800-53 Rev. 5 families, Table 1](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf#page=35) and unpadded numbers. References may fall outside the file’s CTL list. Each control or class `parameters` array must have unique `parameterId` values.
-- Web and form notification targets and `effective.signup_url` require HTTP(S) URLs. Email targets require an email address. Update and varies targets can contain instructions. These checks make no requests.
+- The [notification contract](../../README.md#notifications) applies to each list item. The schema and the independent destination check both validate addresses offline. For a malformed destination, inspect `schemaErrors` on the destination or blank-string finding for the underlying pattern and format errors.
 
 ## Full validation
 

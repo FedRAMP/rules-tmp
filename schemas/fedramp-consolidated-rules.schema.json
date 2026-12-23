@@ -451,7 +451,7 @@
         "date": { "$ref": "#/$defs/effective_dates" },
         "comments": { "type": "array", "items": { "type": "string" } },
         "warnings": { "type": "array", "items": { "type": "string" } },
-        "signup_url": { "type": "string" }
+        "signup_url": { "$ref": "#/$defs/http_url" }
       },
       "additionalProperties": false
     },
@@ -595,18 +595,45 @@
         "timeframe_num_max": { "$ref": "#/$defs/positive_number" },
         "notification": {
           "type": "array",
+          "minItems": 1,
           "items": {
             "type": "object",
             "required": ["party", "method", "target", "name"],
             "properties": {
               "party": { "$ref": "#/$defs/notification_party" },
               "method": { "$ref": "#/$defs/notification_method" },
-              "target": { "type": "string" },
-              "name": { "type": "string" },
+              "target": { "type": "string", "pattern": "\\S" },
+              "name": { "type": "string", "pattern": "\\S" },
               "notes": { "$ref": "#/$defs/notes" },
               "url": { "type": "string", "format": "uri" },
               "optional": { "type": "boolean" }
             },
+            "allOf": [
+              {
+                "if": {
+                  "properties": { "method": { "enum": ["web", "form"] } },
+                  "required": ["method"]
+                },
+                "then": {
+                  "properties": { "target": { "$ref": "#/$defs/http_url" } }
+                }
+              },
+              {
+                "if": {
+                  "properties": { "method": { "const": "email" } },
+                  "required": ["method"]
+                },
+                "then": {
+                  "properties": {
+                    "target": {
+                      "type": "string",
+                      "format": "email",
+                      "pattern": "^[^\\s@:]+@[^\\s@]+$"
+                    }
+                  }
+                }
+              }
+            ],
             "additionalProperties": false
           }
         },
@@ -988,6 +1015,11 @@
         "Agency Providers",
         "Everyone"
       ]
+    },
+    "http_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://(?:\\[[0-9A-Fa-f:.]+\\]|[^\\s:/?#@\\\\]+)(?::[0-9]+)?(?:[/?#][^\\s\\\\]*)?$"
     },
     "notification_method": {
       "type": "string",

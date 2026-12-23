@@ -247,6 +247,7 @@ function reconcile(findings: Finding[]) {
       .map((f) => key(f)),
   );
   const blank = new Map<string, Finding>();
+  const invalidDestinations = new Map<string, Finding>();
   const malformed = new Set(
     findings
       .filter(
@@ -279,6 +280,7 @@ function reconcile(findings: Finding[]) {
     )
       audiences.set(key(f), f);
     if (f.code === "blank-string") blank.set(key(f), f);
+    if (f.code === "invalid-destination") invalidDestinations.set(key(f), f);
     if (f.code === "missing-content") {
       const record = key(f, f.at.pointer.split("/varies_by_class/")[0]);
       if (!missing.has(record)) missing.set(record, f);
@@ -315,6 +317,11 @@ function reconcile(findings: Finding[]) {
       ].includes(f.code)
     )
       return f.checkId === "schema.validate" ? group(empty, f) : false;
+    // Keep the method-specific correction and all failed schema constraints.
+    if (f.checkId === "schema.validate" && (f.code === "pattern" || f.code === "format")) {
+      const destination = invalidDestinations.get(key(f));
+      if (destination) return group(destination, f);
+    }
     if (
       f.code === "ambiguous-definition" &&
       duplicateTitles.has(JSON.stringify([f.at, ...(f.related ?? [])]))

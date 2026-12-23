@@ -96,12 +96,13 @@ const checks = {
   },
   "links.targets": async (ctx: Context) => {
     if (!ctx.session?.sources.size) throw new Error("Missing link inputs.");
-    const links = await checkLinks(project, ctx.session.sources, ctx.files);
-    // The offline check already diagnosed malformed notification and signup URLs.
+    const { sources, raw } = ctx.session;
+    const links = await checkLinks(project, sources, ctx.files);
+    // Blank targets can absorb the offline URL error in the grouped report.
     links.issues = links.issues.filter(
       (issue) =>
         issue.code !== "invalid-link" ||
-        !ctx.result.findings.some(
+        !raw.some(
           (f) =>
             f.code === "invalid-destination" &&
             f.at.sourceId === issue.at.sourceId &&

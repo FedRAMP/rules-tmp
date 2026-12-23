@@ -206,6 +206,9 @@ export function derive(schema: unknown): Derived[] {
   const audience = app + "/properties/affects/minItems";
   if (Number(get(schema, audience)) > 0)
     add(audience, "empty-audience", "subset", set("/applicability/affects", []), "minItems");
+  const notifications = rule + "/properties/notification/minItems";
+  if (Number(get(schema, notifications)) > 0)
+    add(notifications, "empty-notifications", "rule", set("/notification", []), "minItems");
   if (get(schema, list + "/uniqueItems") === true)
     add(
       list + "/uniqueItems",
