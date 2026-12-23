@@ -1,5 +1,7 @@
 # Instructions for maintenance agents
 
+**Leave changes uncommitted for user review.** Before committing on `main`, pushing to `main`, or merging into `main`, follow the [repository review requirement](../AGENTS.md). The user must review the current changes and explicitly approve the action. Approval to commit alone does not authorize a push.
+
 These instructions cover changes to rules, schema, tools, tests, documentation, and branch changelogs. Use the Bun version in [mise.toml](../mise.toml) for parity with GitHub Actions. Follow [setup](README.md#setup) and prefix Bun commands with `mise exec --` if mise is inactive in your shell. Run Bun maintenance commands from `tools/` unless the command specifies the repository root.
 
 Keep the [validator](docs/validation.md) independently installable. For tooling and verification work keep both source documents and the schema read-only. Use independent copies for mutations. The [fork verification record](docs/verification.md) captures the completed transition. [Deferred proposals](docs/deferred-work.md) require separate review.

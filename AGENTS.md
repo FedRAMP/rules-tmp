@@ -1,5 +1,7 @@
 # Instructions for rules analysis
 
+**User review is required before updating `main`.** Leave changes uncommitted in the working tree for review. Do not commit on `main`, push to `main`, or merge into `main` until the user has reviewed the current changes and explicitly approved the action. Approval to commit alone does not authorize a push.
+
 **Use the Consolidated Rules for 2026 by default.** The [Phase 4 pilot overlay](20x-phase4-pilot-rules.json) applies only to cloud service offerings participating in the FedRAMP 20x Phase 4 pilots. If participation in the relevant pilot is unknown, use the consolidated rules alone. A matching certification type or class does not establish participation.
 
 For a confirmed participant, start with the consolidated rules and apply only the overlay entries that cover the offering’s pilot and profile. When citing an overlay definition, rule, or KSI, identify it as pilot-specific. For all other offerings, use the consolidated rules and their profile exports without importing pilot definitions, requirements, or indicators.
