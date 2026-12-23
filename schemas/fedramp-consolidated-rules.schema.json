@@ -278,31 +278,64 @@
       },
       "additionalProperties": false
     },
+    "frr_subset_profiles": {
+      "description": "Classes grouped by certification type and path. An empty object denotes a subset independent of certification profiles.",
+      "type": "object",
+      "properties": {
+        "20x": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "Program": {
+              "type": "array",
+              "items": { "enum": ["A", "B", "C", "D"] },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "Rev5": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "Program": {
+              "type": "array",
+              "items": { "enum": ["B", "C", "D"] },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "Agency": {
+              "type": "array",
+              "items": { "enum": ["B", "C", "D"] },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "A-130": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "Agency": {
+              "type": "array",
+              "items": { "enum": ["G"] },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "frr_subset_applicability": {
       "type": "object",
-      "required": ["types", "paths", "classes", "affects"],
+      "required": ["stakeholder", "profiles"],
       "properties": {
-        "types": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/certification_type" },
-          "uniqueItems": true
-        },
-        "paths": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/certification_path" },
-          "uniqueItems": true
-        },
-        "classes": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/class_name" },
-          "uniqueItems": true
-        },
-        "affects": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/affected_party" },
-          "minItems": 1,
-          "uniqueItems": true
-        }
+        "stakeholder": { "$ref": "#/$defs/affected_party" },
+        "profiles": { "$ref": "#/$defs/frr_subset_profiles" }
       },
       "additionalProperties": false
     },
@@ -319,8 +352,12 @@
                 "applicability": {
                   "type": "object",
                   "properties": {
-                    "types": { "const": ["20x"] },
-                    "paths": { "const": ["Program"] }
+                    "profiles": {
+                      "type": "object",
+                      "required": ["20x"],
+                      "properties": { "20x": true },
+                      "additionalProperties": false
+                    }
                   }
                 }
               }
@@ -551,7 +588,8 @@
             "a": { "$ref": "#/$defs/frr_requirement_level" },
             "b": { "$ref": "#/$defs/frr_requirement_level" },
             "c": { "$ref": "#/$defs/frr_requirement_level" },
-            "d": { "$ref": "#/$defs/frr_requirement_level" }
+            "d": { "$ref": "#/$defs/frr_requirement_level" },
+            "g": { "$ref": "#/$defs/frr_requirement_level" }
           },
           "additionalProperties": false
         },

@@ -1,11 +1,11 @@
 import { resolveClassContent } from "./rules/class-content";
 import { collectControlMetadataIssues } from "./rules/control-metadata";
 import { enrich } from "./rules/enrichment";
-import { collectProfile } from "./rules/profile";
+import { collectProfile, type SelectedPaths } from "./rules/profile";
 import { loadRulesDocument } from "./rules/load";
 import { validateSchema } from "./rules/schema-validation";
 import type {
-  CertificationType,
+  CertificationPath,
   ClassName,
   ContentClassKey,
   DatasetMeta,
@@ -18,39 +18,40 @@ const usage =
 
 function scopedSubsets(
   subsets: Record<string, FrrSubsetDefinition> | undefined,
-  selected: Set<FrrSubsetDefinition>,
+  selected: SelectedPaths,
   ids: ReadonlySet<string>,
-  type: CertificationType,
+  type: "20x" | "Rev5",
   className: ClassName,
 ) {
   if (!subsets) return {};
-  return {
-    subsets: Object.fromEntries(
-      Object.entries(subsets)
-        .filter(([, subset]) => selected.has(subset))
-        .map(([id, subset]) => [
-          id,
-          {
-            ...subset,
-            applicability: {
-              ...subset.applicability,
-              types: [type],
-              classes: [className],
-            },
-            display_order: subset.display_order.filter((id) => ids.has(id)),
-          },
-        ]),
-    ),
-  };
+  const scoped: Record<string, FrrSubsetDefinition> = {};
+  for (const [id, subset] of Object.entries(subsets)) {
+    const selectedPaths = selected.get(subset);
+    if (!selectedPaths) continue;
+    const { stakeholder, profiles } = subset.applicability;
+    // A later rule can add a path. Keep the declaration's order.
+    const declared = Object.keys(profiles[type]!) as CertificationPath[];
+    const paths = declared.filter((path) => selectedPaths.has(path));
+    const narrowed = Object.fromEntries(paths.map((path) => [path, [className]]));
+    scoped[id] = {
+      ...subset,
+      applicability: {
+        stakeholder,
+        profiles: { [type]: narrowed },
+      },
+      display_order: subset.display_order.filter((rule) => ids.has(rule)),
+    };
+  }
+  return { subsets: scoped };
 }
 
 function providerRules(
   document: RulesDocument,
-  type: CertificationType,
+  type: "20x" | "Rev5",
   key: ContentClassKey,
 ) {
   const className = key.toUpperCase() as ClassName;
-  const selected = new Set<FrrSubsetDefinition>();
+  const selected: SelectedPaths = new Map();
   const ids = new Set(
     collectProfile(document, type, className, selected).map((rule) => rule.id),
   );
@@ -68,7 +69,7 @@ function providerRules(
       }
     }
     if (!Object.keys(data).length) continue;
-    const { "20x": twentyX, rev5, ...common } = ruleset.info;
+    const { "20x": twentyX, rev5, "A-130": pilot, ...common } = ruleset.info;
     const specific = type === "Rev5" ? rev5 : twentyX;
     const info = {
       ...common,

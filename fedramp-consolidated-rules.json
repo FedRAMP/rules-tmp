@@ -1263,10 +1263,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "AFC-CSO-CRA",
@@ -1283,10 +1289,16 @@
             "name": "FedRAMP Responsibilities",
             "description": "These rules explain how FedRAMP will manage and oversee the implementation of this ruleset.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["FedRAMP"]
+              "stakeholder": "FedRAMP",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "AFC-FRP-AOR",
@@ -1623,10 +1635,16 @@
             "name": "General Agency Responsibilities",
             "description": "These rules apply to agencies based on the FedRAMP Authorization Act, OMB M-24-15, and related FedRAMP policies.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Agencies"]
+              "stakeholder": "Agencies",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "AGU-AGC-AIP",
@@ -1644,10 +1662,12 @@
             "name": "Agency Sponsored Certifications",
             "description": "These rules apply when an agency sponsors a FedRAMP Rev5 Certification after completing an agency authorization.",
             "applicability": {
-              "types": ["Rev5"],
-              "paths": ["Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Agencies"]
+              "stakeholder": "Agencies",
+              "profiles": {
+                "Rev5": {
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["AGU-SPN-MRC"]
           },
@@ -1655,10 +1675,16 @@
             "name": "Use of FedRAMP Certifications",
             "description": "These rules apply when agencies use FedRAMP Certifications to make agency authorization decisions.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Agencies"]
+              "stakeholder": "Agencies",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "AGU-USE-ABU",
@@ -2029,10 +2055,16 @@
             "name": "Agency Guidance",
             "description": "These rules for agencies apply to all agencies using a FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Agencies"]
+              "stakeholder": "Agencies",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["CCM-AGM-ROR", "CCM-AGM-CSC"]
           },
@@ -2040,10 +2072,16 @@
             "name": "Ongoing Certification Reports",
             "description": "These rules for Ongoing Certification Reports apply to providers with any type of FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "CCM-OCR-AFS",
@@ -2058,10 +2096,16 @@
             "name": "Quarterly Reviews",
             "description": "These rules for Quarterly Reviews apply to providers with any type of FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "CCM-QTR-MTG",
@@ -2454,10 +2498,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "CDS-CSO-AVR",
@@ -2476,10 +2526,16 @@
             "name": "FedRAMP-Compatible Trust Centers",
             "description": "These rules apply to trust centers that are FedRAMP-compatible.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "CDS-TRC-AAI",
@@ -2496,10 +2552,16 @@
             "name": "Using a Trust Center",
             "description": "These rules apply to providers that are using a FedRAMP-compatible trust center instead of USDA Connect; they DO NOT apply to providers using USDA Connect.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["CDS-UTC-AGA"]
           }
@@ -2533,10 +2595,13 @@
               "name": "Rev5-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP Rev5 Certifications.",
               "applicability": {
-                "types": ["Rev5"],
-                "paths": ["Program", "Agency"],
-                "classes": ["B", "C", "D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "Rev5": {
+                    "Program": ["B", "C", "D"],
+                    "Agency": ["B", "C", "D"]
+                  }
+                }
               },
               "display_order": ["CDS-CSF-TCM"]
             }
@@ -3037,10 +3102,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["CMU-CSO-CMD", "CMU-CSO-UVM", "CMU-CSO-CAT"]
           }
@@ -3174,10 +3245,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["CPO-CSO-MTD", "CPO-CSO-OSA", "CPO-CSO-OVR"]
           }
@@ -3199,10 +3276,12 @@
               "name": "20x-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP 20x Certifications.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["A", "B", "C", "D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["A", "B", "C", "D"]
+                  }
+                }
               },
               "display_order": ["CPO-CSX-CPM"]
             }
@@ -3225,10 +3304,13 @@
               "name": "Rev5-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP Rev5 Certifications.",
               "applicability": {
-                "types": ["Rev5"],
-                "paths": ["Program", "Agency"],
-                "classes": ["B", "C", "D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "Rev5": {
+                    "Program": ["B", "C", "D"],
+                    "Agency": ["B", "C", "D"]
+                  }
+                }
               },
               "display_order": ["CPO-CSF-CPM"]
             }
@@ -3440,10 +3522,16 @@
             "name": "Maintaining FedRAMP Certification",
             "description": "These rules apply to providers maintaining an existing FedRAMP 20x or Rev5 Certification under the FedRAMP Consolidated Rules.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["ECR-MFC-FMO", "ECR-MFC-PIG"]
           },
@@ -3451,10 +3539,16 @@
             "name": "Obtaining FedRAMP Certification",
             "description": "These rules apply to providers obtaining a new FedRAMP 20x or Rev5 Certification under the FedRAMP Consolidated Rules.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["ECR-OFC-FRO"]
           },
@@ -3462,10 +3556,13 @@
             "name": "Obtaining Rev5 FedRAMP Certification Before Closing",
             "description": "These rules also apply to providers obtaining a new FedRAMP Rev5 Certification before applications close under the FedRAMP Consolidated Rules.",
             "applicability": {
-              "types": ["Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["ECR-ORF-DED", "ECR-ORF-LAR", "ECR-ORF-PIG"]
           }
@@ -3596,10 +3693,16 @@
             "name": "Applying for FedRAMP Certification",
             "description": "These rules apply to cloud service providers who have met all other relevant rules and are ready to apply for any FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "FRC-APP-AFC",
@@ -3614,10 +3717,12 @@
             "name": "Applying for FedRAMP Certification with an Agency Sponsor",
             "description": "These rules apply to cloud service providers with an Agency Sponsor who have met all other relevant rules and are ready to apply for any FedRAMP Certification.",
             "applicability": {
-              "types": ["Rev5"],
-              "paths": ["Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "Rev5": {
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["FRC-APS-ATO"]
           },
@@ -3625,10 +3730,16 @@
             "name": "Changing Certification Class",
             "description": "These rules apply to cloud service providers when changing their FedRAMP Certification Class.",
             "applicability": {
-              "types": ["Rev5", "20x"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["FRC-CCL-DCC", "FRC-CCL-UCC", "FRC-CCL-DNP"]
           },
@@ -3636,10 +3747,12 @@
             "name": "20x Class A-Specific Provider Responsibilities",
             "description": "These are specific rules that apply to providers seeking FedRAMP Class A Certifications.",
             "applicability": {
-              "types": ["20x"],
-              "paths": ["Program"],
-              "classes": ["A"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A"]
+                }
+              }
             },
             "display_order": ["FRC-CLA-ASF", "FRC-CLA-EAM", "FRC-CLA-KSI"]
           },
@@ -3647,10 +3760,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "FRC-CSO-FCP",
@@ -3678,10 +3797,12 @@
               "name": "20x-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP 20x Certifications.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["A", "B", "C", "D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["A", "B", "C", "D"]
+                  }
+                }
               },
               "display_order": ["FRC-CSX-VVK", "FRC-CSX-MAS", "FRC-CSX-VVR"]
             }
@@ -3704,10 +3825,13 @@
               "name": "Rev5-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP Rev5 Certifications.",
               "applicability": {
-                "types": ["Rev5"],
-                "paths": ["Program", "Agency"],
-                "classes": ["B", "C", "D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "Rev5": {
+                    "Program": ["B", "C", "D"],
+                    "Agency": ["B", "C", "D"]
+                  }
+                }
               },
               "display_order": [
                 "FRC-CSF-ACP",
@@ -5240,10 +5364,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "IEC-CSO-DPR",
@@ -5259,10 +5389,16 @@
             "name": "FedRAMP Responsibilities",
             "description": "These rules explain how FedRAMP will manage and oversee the implementation of this ruleset.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["FedRAMP"]
+              "stakeholder": "FedRAMP",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["IEC-FRP-ORV"]
           }
@@ -6183,10 +6319,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "IVV-CSO-DUS",
@@ -6203,10 +6345,16 @@
             "name": "General Assessor Responsibilities",
             "description": "These rules apply to independent assessment services supporting FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Assessors"]
+              "stakeholder": "Assessors",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "IVV-IAS-OSA",
@@ -6236,10 +6384,12 @@
               "name": "20x-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP 20x Certifications.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["B", "C", "D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["B", "C", "D"]
+                  }
+                }
               },
               "display_order": ["IVV-CSX-AIA"]
             }
@@ -6262,10 +6412,13 @@
               "name": "Rev5-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP Rev5 Certifications.",
               "applicability": {
-                "types": ["Rev5"],
-                "paths": ["Program", "Agency"],
-                "classes": ["B", "C", "D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "Rev5": {
+                    "Program": ["B", "C", "D"],
+                    "Agency": ["B", "C", "D"]
+                  }
+                }
               },
               "display_order": [
                 "IVV-CSF-ACF",
@@ -6878,10 +7031,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "MAS-CSO-FLO",
@@ -7092,10 +7251,8 @@
             "name": "General Advisor Responsibilities",
             "description": "These rules apply to consulting and advisory services seeking a listing in the FedRAMP Marketplace.",
             "applicability": {
-              "types": [],
-              "paths": [],
-              "classes": [],
-              "affects": ["Advisors"]
+              "stakeholder": "Advisors",
+              "profiles": {}
             },
             "display_order": ["MKT-CAS-LRQ", "MKT-CAS-RFR", "MKT-CAS-WEB"]
           },
@@ -7103,10 +7260,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["MKT-CSO-PMI", "MKT-CSO-PML"]
           },
@@ -7114,10 +7277,16 @@
             "name": "FedRAMP Responsibilities",
             "description": "These rules explain how FedRAMP will manage and oversee the implementation of this ruleset.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["FedRAMP"]
+              "stakeholder": "FedRAMP",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["MKT-FRP-SOF"]
           },
@@ -7125,10 +7294,8 @@
             "name": "General Assessor Responsibilities",
             "description": "These rules apply to independent assessment services seeking a listing in the FedRAMP Marketplace.",
             "applicability": {
-              "types": [],
-              "paths": [],
-              "classes": [],
-              "affects": ["Assessors"]
+              "stakeholder": "Assessors",
+              "profiles": {}
             },
             "display_order": ["MKT-IAS-LRQ", "MKT-IAS-OFR", "MKT-IAS-WEB"]
           },
@@ -7136,10 +7303,16 @@
             "name": "Provider Responsibilities for Initial Implementation Phase Listings",
             "description": "FedRAMP allows cloud service providers that are actively preparing to obtain a FedRAMP Certification to apply for listing in the FedRAMP Marketplace. All cloud service providers must obtain a Initial Implementation Phase Marketplace Listing before they can apply for FedRAMP Certification. These rules apply to providers seeking a Initial Implementation Phase listing in the FedRAMP Marketplace.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["MKT-IIP-AGU", "MKT-IIP-DCP", "MKT-IIP-DLA"]
           }
@@ -7549,10 +7722,8 @@
             "name": "FedRAMP Responsibilities",
             "description": "These rules explain how FedRAMP will manage and oversee the implementation of this ruleset.",
             "applicability": {
-              "types": [],
-              "paths": [],
-              "classes": [],
-              "affects": ["FedRAMP"]
+              "stakeholder": "FedRAMP",
+              "profiles": {}
             },
             "display_order": ["REC-FRP-FOC", "REC-FRP-DRD", "REC-FRP-RAO"]
           },
@@ -7560,10 +7731,8 @@
             "name": "General Assessor Responsibilities",
             "description": "These rules apply to independent assessment services seeking to obtain or maintain FedRAMP Recognition.",
             "applicability": {
-              "types": [],
-              "paths": [],
-              "classes": [],
-              "affects": ["Assessors"]
+              "stakeholder": "Assessors",
+              "profiles": {}
             },
             "display_order": [
               "REC-IAS-ACC",
@@ -7869,10 +8038,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "SCG-CSO-AUP",
@@ -7885,10 +8060,16 @@
             "name": "Enhanced Capabilities",
             "description": "These recommendations apply to providers with FedRAMP Certifications of any type.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "SCG-ENH-API",
@@ -8097,10 +8278,16 @@
             "name": "Adaptive Changes",
             "description": "These rules apply to all adaptive significant changes.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["SCN-ADP-NTF"]
           },
@@ -8108,10 +8295,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "SCN-CSO-EVA",
@@ -8128,10 +8321,16 @@
             "name": "FedRAMP Responsibilities",
             "description": "These rules explain how FedRAMP will manage and oversee the implementation of this ruleset.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["FedRAMP"]
+              "stakeholder": "FedRAMP",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["SCN-FRP-CAP"]
           },
@@ -8139,10 +8338,16 @@
             "name": "Routine Recurring Changes",
             "description": "These rules apply to all routine recurring significant changes.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["SCN-RTR-NNR"]
           },
@@ -8150,10 +8355,16 @@
             "name": "Transformative Changes",
             "description": "These rules apply to all transformative significant changes.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "SCN-TRF-NAF",
@@ -8691,10 +8902,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["SDR-CSO-FRR", "SDR-CSO-MTD"]
           }
@@ -8716,10 +8933,12 @@
               "name": "20x-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP 20x Certifications.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["A", "B", "C", "D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["A", "B", "C", "D"]
+                  }
+                }
               },
               "display_order": ["SDR-CSX-KMT", "SDR-CSX-KSI"]
             }
@@ -8742,10 +8961,13 @@
               "name": "Rev5-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP Rev5 Certifications.",
               "applicability": {
-                "types": ["Rev5"],
-                "paths": ["Program", "Agency"],
-                "classes": ["B", "C", "D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "Rev5": {
+                    "Program": ["B", "C", "D"],
+                    "Agency": ["B", "C", "D"]
+                  }
+                }
               },
               "display_order": ["SDR-CSF-CTF"]
             }
@@ -8973,10 +9195,16 @@
             "name": "General Provider Responsibilities",
             "description": "These rules are to be addressed by cloud service providers obtaining and maintaining any applicable FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "VDR-CSO-DET",
@@ -8994,10 +9222,16 @@
             "name": "Timeframes",
             "description": "These rules apply to timeframes for vulnerability detection and response.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["A", "B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["A", "B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "VDR-TFR-MVF",
@@ -9672,9 +9906,6 @@
             "VDR-TFR-MVF": {
               "name": "Persistent Machine Verification and Validation for Rev5",
               "varies_by_class": {
-                "a": {
-                  "applicable": false
-                },
                 "b": {
                   "statement": "Providers SHOULD verify and validate the status of machine-based information resources at least once every month.",
                   "force": "SHOULD",
@@ -9727,10 +9958,16 @@
             "name": "Agency Guidance",
             "description": "These rules for agencies apply to all agencies using a FedRAMP Certification.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Agencies"]
+              "stakeholder": "Agencies",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["VER-AGM-MAP", "VER-AGM-RVR"]
           },
@@ -9738,10 +9975,16 @@
             "name": "Evaluation",
             "description": "These rules apply to the evaluation of vulnerabilities.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "VER-EVA-AIA",
@@ -9757,10 +10000,16 @@
             "name": "FedRAMP Responsibilities",
             "description": "These rules explain how FedRAMP will manage and oversee the implementation of this ruleset.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["FedRAMP"]
+              "stakeholder": "FedRAMP",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": ["VER-FRP-ADV", "VER-FRP-ARP"]
           },
@@ -9768,10 +10017,16 @@
             "name": "Reporting",
             "description": "These rules apply to reporting related to vulnerability detection and response.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "VER-RPT-AVI",
@@ -9786,10 +10041,16 @@
             "name": "Timeframes",
             "description": "These rules apply to timeframes for vulnerability detection and response.",
             "applicability": {
-              "types": ["20x", "Rev5"],
-              "paths": ["Program", "Agency"],
-              "classes": ["B", "C", "D"],
-              "affects": ["Providers"]
+              "stakeholder": "Providers",
+              "profiles": {
+                "20x": {
+                  "Program": ["B", "C", "D"]
+                },
+                "Rev5": {
+                  "Program": ["B", "C", "D"],
+                  "Agency": ["B", "C", "D"]
+                }
+              }
             },
             "display_order": [
               "VER-TFR-MAV",

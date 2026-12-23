@@ -91,7 +91,14 @@ test("property order follows supplied references through maps, arrays, patterns 
     ["/a/~1~0/0", ["second", "first"]],
     ["/raw/AX", ["second", "first"]],
   ]);
-  const subset = { name: "Test", applicability: { classes: [], types: [] }, description: "Test" };
+  const applicability = {
+    profiles: { "20x": { Program: ["A"] } },
+    stakeholder: "Providers",
+  };
+  const subset = { name: "Test", applicability, description: "Test" };
+  const order = ["stakeholder", "profiles"];
+  expect(schema.$defs.frr_subset_applicability.required).toEqual(order);
+  expect(Object.keys(schema.$defs.frr_subset_applicability.properties)).toEqual(order);
   expect(
     layout(
       schema,

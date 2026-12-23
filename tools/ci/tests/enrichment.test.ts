@@ -146,10 +146,8 @@ test("the inventory resolves applicable forces and counts each record and schema
       name: "Delivery",
       description: "Test",
       applicability: {
-        types: ["20x"],
-        paths: ["Program"],
-        affects: ["Providers"],
-        classes: ["A", "B"],
+        stakeholder: "Providers",
+        profiles: { "20x": { Program: ["A", "B"] } },
       },
       display_order: ["ABC-DEF-ONE", "ABC-DEF-TWO"],
     },
@@ -236,6 +234,8 @@ test("the CLI rejects invalid enrichment requests without writing JSON", () => {
     ["consolidated"],
     ["20x", "A", "--enriched", "--enriched"],
     ["rev5", "A", "--enriched"],
+    ["20x", "D"],
+    ["A-130", "G"],
     ["--enriched"],
   ]) {
     const result = Bun.spawnSync([
@@ -248,5 +248,43 @@ test("the CLI rejects invalid enrichment requests without writing JSON", () => {
     expect(result.exitCode).toBe(1);
     expect(result.stdout.length).toBe(0);
     expect(result.stderr.toString()).toContain("Usage");
+  }
+});
+
+test("provider CLI emits the selected class and its actual paths in both formats", () => {
+  const script = resolve(import.meta.dir, "../../export-profile.ts");
+  function read(type: string, name: string, enriched: boolean) {
+    const result = Bun.spawnSync([
+      process.execPath,
+      "--no-install",
+      "--no-env-file",
+      script,
+      type,
+      name,
+      ...(enriched ? ["--enriched"] : []),
+    ]);
+    expect(result.exitCode).toBe(0);
+    expect(result.stderr.length).toBe(0);
+    return JSON.parse(result.stdout.toString()).FRR;
+  }
+  for (const enriched of [false, true]) {
+    const a = read("20x", "A", enriched);
+    const expected = {
+      stakeholder: "Providers",
+      profiles: { "20x": { Program: ["A"] } },
+    };
+    expect(a.AFC.info.subsets.CSO.applicability).toEqual(expected);
+    expect(Object.keys(a.AFC.info.subsets.CSO.applicability)).toEqual(Object.keys(expected));
+    // This declaration needs a rule-level inclusion to reach Class A.
+    expect(a.CCM.info.subsets.OCR.applicability).toEqual(expected);
+    const b = read("rev5", "B", enriched).FRC.info.subsets;
+    expect(b.APP.applicability).toEqual({
+      stakeholder: "Providers",
+      profiles: { Rev5: { Program: ["B"], Agency: ["B"] } },
+    });
+    expect(b.APS.applicability).toEqual({
+      ...b.APP.applicability,
+      profiles: { Rev5: { Agency: ["B"] } },
+    });
   }
 });

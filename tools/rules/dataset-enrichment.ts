@@ -1,4 +1,4 @@
-import { getApplicableClasses, getRuleSubsets, resolveClassContent } from "./class-content";
+import { getApplicableClasses, getRuleScope, resolveClassContent } from "./class-content";
 import { rev5Classes } from "./control-metadata";
 import { visitIndicators, visitRequirements } from "./traversal";
 import type {
@@ -166,7 +166,7 @@ export function datasetEnrichment(document: Projection) {
   visitRequirements(document, ({ id, requirement, location }) => {
     const [, ruleset, , , subset] = location.split(".");
     const category = document.FRR[ruleset!]!.info.tag;
-    const classes = getApplicableClasses(requirement, getRuleSubsets(document, location));
+    const classes = getApplicableClasses(requirement, getRuleScope(document, location));
     const force = effectiveForce(requirement, classes);
     add(id, {
       kind: "FRR",

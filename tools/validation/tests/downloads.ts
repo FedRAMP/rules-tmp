@@ -111,7 +111,7 @@ export function supplied(dir: string, source: string, contract: string) {
   });
   for (const key of ["a", "b"]) {
     const ABC = structuredClone(d.FRR.ABC);
-    ABC.info.subsets.DEF.applicability.classes = [key.toUpperCase()];
+    ABC.info.subsets.DEF.applicability.profiles = { "20x": { Program: [key.toUpperCase()] } };
     const profile = {
       info: info({ "20x": [key] }),
       FRR: { ABC },

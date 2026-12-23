@@ -1,6 +1,11 @@
-import { getApplicableClasses, resolveClassContent } from "./class-content";
+import {
+  getRuleScope,
+  resolveClassContent,
+  resolveSubsetProfiles,
+} from "./class-content";
 import { visitRequirements } from "./traversal";
 import type {
+  CertificationPath,
   CertificationType,
   ClassKey,
   ClassName,
@@ -15,13 +20,14 @@ export interface ProfileRule {
   force: Force | "unspecified";
 }
 
+export type SelectedPaths = Map<FrrSubsetDefinition, Set<CertificationPath>>;
+
 export function collectProfile(
   document: RulesDocument,
   type: CertificationType,
   className: ClassName,
-  used?: Set<FrrSubsetDefinition>,
+  used?: SelectedPaths,
 ): ProfileRule[] {
-  const framework = type === "Rev5" ? "rev5" : "20x";
   const classKey = className.toLowerCase() as ClassKey;
   const seen = new Set<string>();
   const results: ProfileRule[] = [];
@@ -30,27 +36,28 @@ export function collectProfile(
       throw new Error(`Duplicate rule ID ${id} at ${location}.`);
     seen.add(id);
     if (!requirement.affects.includes("Providers")) return;
-    const [, sectionKey, , scopeKey, subsetKey] = location.split(".");
-    if (scopeKey !== "all" && scopeKey !== framework) return;
-    const info = document.FRR[sectionKey!]!.info;
-    const declarations = [
-      info.subsets?.[subsetKey!],
-      scopeKey === framework
-        ? info[framework]?.subsets?.[subsetKey!]
-        : undefined,
-    ].filter((entry) => entry !== undefined);
-    if (!declarations.length)
+    const scope = getRuleScope(document, location);
+    if (scope.type && scope.type !== type) return;
+    if (!scope.subsets.length)
       throw new Error(`Unresolved subset declaration for ${location}.`);
-    // A class override changes class membership within a declaration.
-    // It cannot supply a type or audience from a different declaration.
-    const matching = declarations.filter(
-      (entry) =>
-        entry.applicability.types.includes(type) &&
-        entry.applicability.affects.includes("Providers") &&
-        getApplicableClasses(requirement, [entry]).has(className),
-    );
-    if (!matching.length) return;
-    for (const declaration of matching) used?.add(declaration);
+    let selected = false;
+    for (const entry of scope.subsets) {
+      if (entry.applicability.stakeholder !== "Providers") continue;
+      for (const { path, classes } of resolveSubsetProfiles(
+        requirement,
+        entry,
+        type,
+      )) {
+        if (!classes.includes(className)) continue;
+        selected = true;
+        if (used) {
+          const paths = used.get(entry) ?? new Set<CertificationPath>();
+          paths.add(path);
+          used.set(entry, paths);
+        }
+      }
+    }
+    if (!selected) return;
     const force =
       resolveClassContent(requirement, classKey).force ?? "unspecified";
     results.push({

@@ -260,7 +260,10 @@ test("class-independent construction checks common presence and timeframe depend
   const r = member(d);
   const affects = ["Assessors"];
   Object.assign(d.FRR.ABC.info.subsets.DEF, {
-    applicability: { types: [], paths: [], classes: [], affects },
+    applicability: {
+      stakeholder: "Assessors",
+      profiles: {},
+    },
   });
   Object.assign(r, { affects, timeframe_num: 3, timeframe_type: "days" });
   expect((await check(d)).result.status).toBe(0);
@@ -445,9 +448,13 @@ test("cached dimensions, profiles and all effective values are immutable", () =>
     m.redundant,
     m.profiles[0],
     m.profiles[0]!.classes,
-    m.profiles[0]!.types,
+    m.choices[0]!.profiles,
     dim,
-    dim.paths,
+    dim.profiles,
+    dim.profileTypes,
+    dim.profiles[0],
+    dim.profiles[0]!.allowed,
+    dim.profiles[0]!.classes,
     c,
     c.variants,
     c.variants[0],

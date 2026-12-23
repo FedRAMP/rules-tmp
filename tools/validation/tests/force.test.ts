@@ -50,7 +50,10 @@ test("common errors occur once, variant conflicts point at the supplied side", (
 test("class-independent rules have the same wording obligations", async () => {
   const d = document();
   const affects = ["Assessors"];
-  d.FRR.ABC.info.subsets.DEF.applicability = { types: [], paths: [], classes: [], affects };
+  d.FRR.ABC.info.subsets.DEF.applicability = {
+    stakeholder: "Assessors",
+    profiles: {},
+  };
   rule(d).affects = affects;
   expect((await check(d)).result.findings).toEqual([]);
   rule(d).force = "MAY";

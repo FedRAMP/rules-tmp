@@ -1,4 +1,4 @@
-import { child } from "../core/json";
+import { child, object } from "../core/json";
 import { get, type Recipe, type Edit } from "./cases";
 
 type Derived = Recipe & { constraint: string };
@@ -72,9 +72,9 @@ export function derive(schema: unknown): Derived[] {
         );
       }
   }
-  for (const [def, select, path] of [
+  for (const [def, select, path, label] of [
     ["affected_party", "rule", "/affects/0"],
-    ["certification_type", "provider", "/types/0"],
+    ["affected_party", "provider", "/stakeholder", "stakeholder"],
     ["notification_method", "notification", "/method"],
     ["notification_party", "notification", "/party"],
     ["force_enum", "common", "/force"],
@@ -85,7 +85,15 @@ export function derive(schema: unknown): Derived[] {
     if (!Array.isArray(values)) continue;
     let invalid = "outside vocabulary";
     while (values.includes(invalid)) invalid += "!";
-    add(constraint, "enum-" + slug(def), select, set(path, invalid), "enum", path, values);
+    add(
+      constraint,
+      "enum-" + (label ?? slug(def)),
+      select,
+      set(path, invalid),
+      "enum",
+      path,
+      values,
+    );
   }
   for (const [constraint, label, select, path] of [
     [defs + "frr_data_subset_name/pattern", "subset", "subset-map", "/{key}"],
@@ -118,36 +126,115 @@ export function derive(schema: unknown): Derived[] {
     } else
       add(constraint, "pattern-" + label, select, set(path, invalid), "pattern", path, { pattern });
   }
-  for (const [key, vocabulary] of [
-    ["types", "certification_type"],
-    ["paths", "certification_path"],
-  ]) {
-    const constraint =
-      defs +
-      "frr_info_subsets/patternProperties/X$/allOf/1/properties/applicability/properties/" +
-      key +
-      "/const";
-    const allowed = get(schema, constraint);
-    const choices = get(schema, defs + vocabulary + "/enum");
-    if (Array.isArray(allowed) && Array.isArray(choices)) {
-      const other = choices.find((v) => !allowed.includes(v));
+  const map = defs + "frr_subset_profiles";
+  const suffixMap =
+    defs +
+    "frr_info_subsets/patternProperties/X$/allOf/1/properties/applicability/properties/profiles";
+  const at = "/applicability/profiles";
+  if (get(schema, suffixMap + "/required/0") === "20x")
+    add(
+      suffixMap + "/required",
+      "suffix-required-20x",
+      "x-subset",
+      set(at, {}),
+      "required",
+      at,
+      "20x",
+    );
+  if (get(schema, map + "/additionalProperties") === false)
+    add(
+      map + "/additionalProperties",
+      "profile-extra-type",
+      "profile-map",
+      set("/unknown", {}),
+      "additionalProperties",
+    );
+  const types = get(schema, map + "/properties");
+  const pathNames = get(schema, defs + "certification_path/enum");
+  const allClasses = get(schema, defs + "class_name/enum");
+  // Replace the whole type so every combination can be tested on a
+  // consolidated declaration, even without an installed pilot document.
+  for (const type of Object.keys(object(types) ? types : {})) {
+    const node = child(map + "/properties", type);
+    const target = child("", type);
+    const paths = get(schema, node + "/properties");
+    if (!object(paths)) continue;
+    const label = "profile-" + slug(type);
+    if (get(schema, node + "/minProperties") === 1)
       add(
-        constraint,
-        "suffix-" + key,
-        "x-subset",
-        set("/applicability/" + key, other ? [other] : []),
-        "const",
+        node + "/minProperties",
+        label + "-empty",
+        "profile-map",
+        set(target, {}),
+        "minProperties",
+      );
+    const [first] = Object.keys(paths);
+    if (!first) continue;
+    const allowed = get(schema, child(node + "/properties", first) + "/items/enum");
+    if (Array.isArray(allowed) && allowed.length) {
+      if (get(schema, node + "/additionalProperties") === false && Array.isArray(pathNames)) {
+        const invalid = pathNames.find((p) => !Object.hasOwn(paths, p)) ?? "unknown";
+        add(
+          node + "/additionalProperties",
+          label + "-wrong-path",
+          "profile-map",
+          set(target, { [invalid]: [allowed[0]] }),
+          "additionalProperties",
+          child(target, invalid),
+        );
+      }
+      if (
+        get(schema, suffixMap + "/additionalProperties") === false &&
+        get(schema, child(suffixMap + "/properties", type)) === undefined
+      )
+        add(
+          suffixMap + "/additionalProperties",
+          "suffix-forbids-" + slug(type),
+          "x-subset",
+          set(at + target, { [first]: [allowed[0]] }),
+          "additionalProperties",
+        );
+    }
+    for (const path of Object.keys(paths)) {
+      const array = child(node + "/properties", path);
+      const values = get(schema, array + "/items/enum");
+      if (!Array.isArray(values) || !values.length) continue;
+      const id = label + "-" + slug(path);
+      const pointer = child(target, path);
+      const replace = (names: string[]) => set(target, { [path]: names });
+      if (get(schema, array + "/minItems") === 1)
+        add(array + "/minItems", id + "-empty", "profile-map", replace([]), "minItems", pointer);
+      if (get(schema, array + "/uniqueItems") === true)
+        add(
+          array + "/uniqueItems",
+          id + "-duplicate",
+          "profile-map",
+          replace([values[0], values[0]]),
+          "uniqueItems",
+          pointer,
+        );
+      const invalid =
+        Array.isArray(allClasses) && allClasses.find((name) => !values.includes(name));
+      add(
+        array + "/items/enum",
+        id + "-class",
+        "profile-map",
+        replace([invalid || "unknown"]),
+        "enum",
+        pointer + "/0",
+        values,
       );
     }
   }
   for (const [node, select, path] of [
     [rule, "rule", ""],
+    [app, "subset", "/applicability"],
     [defs + "class_content", "indicator-force", "/varies_by_class/a"],
     [defs + "classData", "control", "/varies_by_class/b"],
   ] as const) {
     const constraint = node + "/additionalProperties";
     if (get(schema, constraint) === false) {
-      const name = path ? "applicable" : "unknown_field";
+      const name = path.startsWith("/varies_by_class/") ? "applicable" : "unknown_field";
       if (!get(schema, node + "/properties/" + name))
         add(
           constraint,
@@ -203,9 +290,6 @@ export function derive(schema: unknown): Derived[] {
       set("/timeframe_num_min", get(schema, amount)),
       "exclusiveMinimum",
     );
-  const audience = app + "/properties/affects/minItems";
-  if (Number(get(schema, audience)) > 0)
-    add(audience, "empty-audience", "subset", set("/applicability/affects", []), "minItems");
   const notifications = rule + "/properties/notification/minItems";
   if (Number(get(schema, notifications)) > 0)
     add(notifications, "empty-notifications", "rule", set("/notification", []), "minItems");

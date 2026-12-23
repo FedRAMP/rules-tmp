@@ -7,7 +7,7 @@ test("common and framework declarations each list exactly their covered groups",
   const d = document();
   const { info, data } = d.FRR.ABC;
   const common = info.subsets.DEF;
-  common.applicability.types.push("Rev5");
+  common.applicability.profiles.Rev5 = { Program: ["B"] };
   common.display_order = ["ABC-DEF-TWO", "ABC-DEF-ONE", "ABC-DEF-REV"];
   const local = { ...subset, display_order: ["ABC-DEF-TWO"] };
   Object.assign(info, { "20x": { subsets: { DEF: local } } });

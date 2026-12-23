@@ -90,6 +90,8 @@ The exporter writes a single formatted JSON document to stdout. Invalid inputs e
 
 Only consolidated rules supply these downloads. Definitions include FRD and release metadata without default artifacts. Provider exports support 20x A–C with resolved indicators and Rev5 B–D with baseline controls and annual flags. Arguments are case-insensitive. The [selector](rules/profile.ts) matches type, class and provider audience within a single declaration, honors class overrides and checks the rule audience. The [control checker](rules/control-metadata.ts) compares force and annual flags against FRC-CSF-BSL and IVV-CSF-AIA.
 
+Each exported [subset](../README.md#frr-subset-applicability) retains `applicability.stakeholder`. Its `applicability.profiles` map keeps the selected type and class on each path covered by at least one selected rule. For example, `20x A` keeps only Program. In `rev5 B`, `FRC.APP` keeps both Program and Agency, while `FRC.APS` keeps only Agency.
+
 ### Enriched JSON
 
 Use `--enriched` for a provider profile or the complete consolidated dataset. Each command still writes one formatted document to stdout. Definitions have no enriched variant.

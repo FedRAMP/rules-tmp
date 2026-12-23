@@ -1,15 +1,10 @@
 import {
   getApplicableClasses,
-  getRuleSubsets,
+  getRuleScope,
   resolveClassContent,
 } from "./class-content";
 import { visitRequirements, visitIndicators } from "./traversal";
-import type {
-  ClassKey,
-  ClassContent,
-  ContentClassKey,
-  RulesDocument,
-} from "./types";
+import type { ClassKey, ClassContent, RulesDocument } from "./types";
 import Ajv2020 from "ajv/dist/2020";
 import addFormats from "ajv-formats";
 import type { AnySchema, ErrorObject } from "ajv";
@@ -37,7 +32,7 @@ export function validateSchema(
     });
     const check = (
       entry: ClassContent & {
-        varies_by_class?: Partial<Record<ContentClassKey, ClassContent>>;
+        varies_by_class?: Partial<Record<ClassKey, ClassContent>>;
       },
       location: string,
       classes: string[],
@@ -57,9 +52,9 @@ export function validateSchema(
     visitRequirements(
       document as RulesDocument,
       ({ requirement, location }) => {
-        const subsets = getRuleSubsets(document as RulesDocument, location);
-        const classes = subsets.length
-          ? [...getApplicableClasses(requirement, subsets)]
+        const scope = getRuleScope(document as RulesDocument, location);
+        const classes = scope.subsets.length
+          ? [...getApplicableClasses(requirement, scope)]
           : requirement.varies_by_class
             ? Object.keys(requirement.varies_by_class)
             : ["a"];

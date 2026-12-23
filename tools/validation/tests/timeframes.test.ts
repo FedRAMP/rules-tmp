@@ -15,7 +15,7 @@ const range = { timeframe_type: "bizdays", timeframe_num_min: 3, timeframe_num_m
 
 test("VDR-TFR-PVR allows an empty PAIN level 1 group for classes B–D", async () => {
   const d = document();
-  d.FRR.ABC.info.subsets.DEF.applicability.classes = ["A", "B", "C", "D"];
+  d.FRR.ABC.info.subsets.DEF.applicability.profiles = { "20x": { Program: ["A", "B", "C", "D"] } };
   // Level 1 has no mandatory remediation timeframe, but the group is still required.
   const group = { remediation: { timeframe_type: "days", timeframe_num: 7, description: "Act." } };
   const variant = { pain_timeframes: { 1: {}, 2: group, 3: group, 4: group, 5: group } };
@@ -206,7 +206,7 @@ test("KSI timing, class-independent omissions, bound shape and incomplete common
   expect(validate(example("act monthly.", range))).toHaveLength(2);
   expect(validate(example("act every 3 days.", { timeframe_num: 3 }))).toEqual([]);
   const noClasses = example("act once per week.");
-  noClasses.FRR.ABC.info.subsets.DEF.applicability.classes = [];
+  noClasses.FRR.ABC.info.subsets.DEF.applicability.profiles = {};
   expect(validate(noClasses)).toMatchObject([
     { code: "missing-timeframe", expected: { timeframe_num: 1, timeframe_type: "weeks" } },
   ]);

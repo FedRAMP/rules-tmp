@@ -85,10 +85,12 @@
             "name": "General Agency Provider Responsibilities",
             "description": "These rules apply to agency providers in the Class G pilot.",
             "applicability": {
-              "types": ["A-130"],
-              "paths": ["Agency"],
-              "classes": ["G"],
-              "affects": ["Agency Providers"]
+              "stakeholder": "Agency Providers",
+              "profiles": {
+                "A-130": {
+                  "Agency": ["G"]
+                }
+              }
             },
             "display_order": [
               "APO-AGP-ADS",
@@ -377,10 +379,12 @@
               "name": "20x-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP 20x Certifications in the Phase 4 Pilot.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["D"]
+                  }
+                }
               },
               "display_order": ["CDS-CSX-API"]
             }
@@ -422,10 +426,12 @@
               "name": "Cloud Service Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP Certifications.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["D"]
+                  }
+                }
               },
               "display_order": ["CMU-CSO-PQS"]
             }
@@ -471,10 +477,12 @@
               "name": "20x Class D-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP 20x Class D Certifications in the Phase 4 Pilot.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["D"]
+                  }
+                }
               },
               "display_order": ["FRC-CLD-CCH", "FRC-CLD-PCD", "FRC-CLD-CTP"]
             },
@@ -482,10 +490,12 @@
               "name": "FedRAMP Responsibilities",
               "description": "These rules apply to FedRAMP when setting expectations for specific cloud service providers.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["D"],
-                "affects": ["FedRAMP"]
+                "stakeholder": "FedRAMP",
+                "profiles": {
+                  "20x": {
+                    "Program": ["D"]
+                  }
+                }
               },
               "display_order": ["FRC-FRA-FOD"]
             }
@@ -567,10 +577,12 @@
               "name": "20x-Specific Provider Responsibilities",
               "description": "These rules apply to providers for FedRAMP 20x Certifications in the Phase 4 Pilot.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["D"]
+                  }
+                }
               },
               "display_order": ["SDR-CSX-KMT"]
             }
@@ -617,10 +629,12 @@
               "name": "Timeframes",
               "description": "These rules apply to timeframes for vulnerability detection and response.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["D"]
+                  }
+                }
               },
               "display_order": ["VDR-TFR-MVX"]
             }
@@ -664,10 +678,12 @@
               "name": "Evaluation",
               "description": "These rules apply to the evaluation of vulnerabilities.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["D"]
+                  }
+                }
               },
               "display_order": ["VER-EVA-IOC"]
             },
@@ -675,10 +691,12 @@
               "name": "Timeframes",
               "description": "These rules apply to timeframes for vulnerability detection and response.",
               "applicability": {
-                "types": ["20x"],
-                "paths": ["Program"],
-                "classes": ["D"],
-                "affects": ["Providers"]
+                "stakeholder": "Providers",
+                "profiles": {
+                  "20x": {
+                    "Program": ["D"]
+                  }
+                }
               },
               "display_order": ["VER-TFR-MRH"]
             }

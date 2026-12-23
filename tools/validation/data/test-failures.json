@@ -238,39 +238,40 @@
   {
     "id": "wrong-scope",
     "select": "local-rev5",
-    "edit": [{ "op": "set", "path": "/applicability/types", "value": ["20x"] }],
+    "edit": [{ "op": "set", "path": "/applicability/profiles", "value": { "20x": { "Program": ["B"] } } }],
     "expect": [
       {
         "checkId": "fedramp.declarations",
         "code": "framework-mismatch",
         "severity": "error",
-        "path": "/applicability/types"
+        "path": "/applicability/profiles"
       }
     ]
   },
   {
     "id": "wrong-bucket",
     "select": "shared-frameworks",
-    "edit": [{ "op": "set", "path": "$types", "value": ["Rev5"] }],
+    "edit": [{ "op": "set", "path": "$profiles", "value": { "Rev5": { "Program": ["B"] } } }],
     "expect": [
       {
         "checkId": "fedramp.declarations",
         "code": "uncovered-bucket",
         "severity": "error",
-        "path": "$group"
+        "path": "$profiles",
+        "related": ["$group"]
       }
     ]
   },
   {
-    "id": "mixed-audience",
+    "id": "missing-stakeholder",
     "select": "provider",
-    "edit": [{ "op": "set", "path": "/affects", "value": ["Providers", "Assessors"] }],
+    "edit": [{ "op": "remove", "path": "/stakeholder" }],
     "expect": [
       {
         "checkId": "fedramp.audience",
-        "code": "mixed-audience",
+        "code": "missing-audience",
         "severity": "error",
-        "path": "/affects"
+        "path": "/stakeholder"
       }
     ]
   },
@@ -288,15 +289,15 @@
     ]
   },
   {
-    "id": "no-path",
+    "id": "no-profile",
     "select": "provider",
-    "edit": [{ "op": "set", "path": "/paths", "value": [] }],
+    "edit": [{ "op": "set", "path": "/profiles", "value": {} }],
     "expect": [
       {
         "checkId": "fedramp.applicability",
         "code": "incomplete-applicability",
         "severity": "error",
-        "path": "/paths"
+        "path": "/profiles"
       }
     ]
   },

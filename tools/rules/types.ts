@@ -8,7 +8,7 @@ export interface RulesRepoConfig {
 export type ApplicabilityKey = "all" | "20x" | "rev5";
 export type ClassKey = "a" | "b" | "c" | "d" | "g";
 export type ClassName = "A" | "B" | "C" | "D" | "G";
-export type CertificationType = "20x" | "Rev5";
+export type CertificationType = "20x" | "Rev5" | "A-130";
 export type CertificationPath = "Program" | "Agency";
 export type Force = "MUST" | "MUST NOT" | "SHOULD" | "SHOULD NOT" | "MAY";
 export type AffectedParty =
@@ -17,6 +17,7 @@ export type AffectedParty =
   | "Assessors"
   | "FedRAMP"
   | "Providers"
+  | "Agency Providers"
   | "Everyone";
 export type TimeframeType =
   | "bizdays"
@@ -90,9 +91,7 @@ export interface ClassContent {
 export type RequirementLevel = ClassContent & {
   applicable?: boolean;
 };
-export type RequirementByClass = Partial<
-  Record<ContentClassKey, RequirementLevel>
->;
+export type RequirementByClass = Partial<Record<ClassKey, RequirementLevel>>;
 
 export interface RuleSchemaReference {
   name: string;
@@ -149,11 +148,15 @@ export interface KsiTheme {
   indicators: Record<string, KsiIndicator>;
 }
 
+export interface FrrSubsetProfiles {
+  "20x"?: { Program: ("A" | "B" | "C" | "D")[] };
+  Rev5?: Partial<Record<CertificationPath, ("B" | "C" | "D")[]>>;
+  "A-130"?: { Agency: "G"[] };
+}
+
 export interface FrrSubsetApplicability {
-  types: CertificationType[];
-  paths: CertificationPath[];
-  classes: ClassName[];
-  affects: AffectedParty[];
+  stakeholder: AffectedParty;
+  profiles: FrrSubsetProfiles;
 }
 
 export interface FrrSubsetDefinition {
@@ -187,7 +190,10 @@ type FrrScopeInfo = {
   flows?: unknown[];
 };
 export type FrrDocumentInfo = DocumentInfo &
-  FrrScopeInfo & { tag?: string } & EffectiveInfo<FrrScopeInfo>;
+  FrrScopeInfo & {
+    tag?: string;
+    "A-130"?: FrrScopeInfo;
+  } & EffectiveInfo<FrrScopeInfo>;
 
 export interface ControlClassData {
   guidance?: string[];
@@ -209,7 +215,7 @@ export interface DatasetMeta {
   overlay_name?: string;
   baseline: string;
   source: string;
-  profiles: Partial<Record<"20x" | "rev5", ClassKey[]>>;
+  profiles: Partial<Record<"20x" | "rev5" | "A-130", (ClassKey | ClassName)[]>>;
 }
 
 export interface RulesDocument {

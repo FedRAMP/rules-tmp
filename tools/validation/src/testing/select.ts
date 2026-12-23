@@ -60,6 +60,7 @@ function targets(records: Records, schema: unknown, base?: Records) {
     const app = d.pointer + "/applicability";
     if (!object(d.fields.applicability)) continue;
     add("subset", d.pointer);
+    if (!d.id.endsWith("X")) add("profile-map", app + "/profiles");
     const order = d.fields.display_order;
     if (Array.isArray(order) && order.length > 1) {
       add("display-order", d.pointer, {
@@ -80,14 +81,14 @@ function targets(records: Records, schema: unknown, base?: Records) {
       if (
         d.scope === "all" &&
         group.bucket === "all" &&
-        d.dimensions.affects[0] === "Providers" &&
-        d.dimensions.paths.length
+        d.dimensions.stakeholder === "Providers" &&
+        d.dimensions.profiles.length
       )
         add("provider", app);
     }
     const common = uses.find((g) => g.bucket === "20x" && g.declarations.length === 1);
     if (d.scope === "all" && common && uses.some((g) => g.bucket === "rev5"))
-      add("shared-frameworks", "", { types: app + "/types", group: common.pointer });
+      add("shared-frameworks", "", { profiles: app + "/profiles", group: common.pointer });
     add("subset-map", d.pointer.slice(0, d.pointer.lastIndexOf("/")), { key: d.id });
   }
   for (const group of groups)
@@ -117,22 +118,27 @@ function targets(records: Records, schema: unknown, base?: Records) {
     }
     const declaration = group.declarations[0];
     if (group.declarations.length === 1 && declaration) {
-      const dims = declaration.dimensions;
+      const classes = declaration.dimensions.profiles
+        .filter(
+          (p) =>
+            group.bucket === "all" || p.type === (group.bucket === "rev5" ? "Rev5" : group.bucket),
+        )
+        .flatMap((p) => p.classes);
       if (!variants.length && typeof f.statement === "string" && typeof f.force === "string") {
         const common = { unknown, otherForce: f.force === "MAY" ? "MUST" : "MAY", force: f.force };
         add("common", p, common);
-        if (!dims.classes.length) add("independent", p, common);
-        if (!dims.classes.length && !f.timeframe_type) add("independent-untimed", p, common);
-        if (dims.classes.length && !f.timeframe_type) {
+        if (!classes.length) add("independent", p, common);
+        if (!classes.length && !f.timeframe_type) add("independent-untimed", p, common);
+        if (classes.length && !f.timeframe_type) {
           add("untimed", p, common);
-          if (dims.classes.includes("A")) {
+          if (classes.includes("A")) {
             add("includes-a", p);
-            if (dims.classes.length > 1) add("excludable-a", p);
+            if (classes.some((name) => name !== "A")) add("excludable-a", p);
           }
         }
       }
       for (const v of variants) {
-        if (!dims.classes.includes(v.id.toUpperCase()) || v.fields.applicable === false) continue;
+        if (!classes.includes(v.id.toUpperCase()) || v.fields.applicable === false) continue;
         if (!f.force && v.fields.force && v.fields.statement)
           add("variant-force", p, { key: v.id, cls: v.id.toUpperCase() });
         if (typeof v.fields.statement === "string" && v.id !== "a")

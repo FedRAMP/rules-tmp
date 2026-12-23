@@ -270,7 +270,6 @@ function reconcile(findings: Finding[]) {
       ),
   );
   const missing = new Map<string, Finding>();
-  const constants = new Map<string, Finding>();
   const audiences = new Map<string, Finding>();
   const misplaced = new Map<string, Finding>();
   function group(owner: Finding, schema: Finding) {
@@ -280,17 +279,18 @@ function reconcile(findings: Finding[]) {
   for (const f of findings) {
     if (
       f.checkId === "schema.validate" &&
-      ((f.code === "required" && f.expected === "affects") ||
-        (f.code === "minItems" && f.at.pointer.endsWith("/affects")))
+      (f.code === "enum" || f.code === "type") &&
+      f.at.pointer.endsWith("/applicability/stakeholder")
     )
       audiences.set(key(f), f);
+    if (f.checkId === "schema.validate" && f.code === "required" && f.expected === "stakeholder")
+      audiences.set(key(f, f.at.pointer + "/stakeholder"), f);
     if (f.code === "blank-string") blank.set(key(f), f);
     if (f.code === "invalid-destination") invalidDestinations.set(key(f), f);
     if (f.code === "missing-content") {
       const record = key(f, f.at.pointer.split("/varies_by_class/")[0]);
       if (!missing.has(record)) missing.set(record, f);
     }
-    if (f.checkId === "schema.validate" && f.code === "const") constants.set(key(f), f);
     if (f.checkId === "fedramp.id-placement" && f.at.pointer.startsWith("/KSI/") && f.recordId)
       misplaced.set(key(f), f);
   }
@@ -345,20 +345,6 @@ function reconcile(findings: Finding[]) {
       new RegExp(f.expected.pattern, "u").test(f.actual.replace(/^[^-]+-/, "KSI-"))
     )
       return group(placement, f);
-    // 7D's schema constraint can already require exactly the local type.
-    if (f.code === "framework-mismatch") {
-      const schema = constants.get(key(f));
-      if (
-        schema &&
-        Array.isArray(schema.expected) &&
-        schema.expected.length === 1 &&
-        schema.expected[0] === f.expected
-      ) {
-        schema.actual = f.actual;
-        schema.correction = f.correction;
-        return false;
-      }
-    }
     // Prefer the exact missing classes to the common/override alternatives.
     const content = missing.get(key(f));
     if (

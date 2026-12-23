@@ -33,6 +33,40 @@ when interpreting the information.
 information. For maintenance tasks, also read
 [tools/AGENTS-TOOLS.md](tools/AGENTS-TOOLS.md).
 
+## FRR Subset Applicability
+
+Each subset declaration has two required applicability fields.
+`applicability.stakeholder` names the party responsible for the rules.
+`applicability.profiles` groups classes by certification type and path.
+For example, `FRR.AFC.info.subsets.CSO.applicability` contains these fields.
+
+```json
+{
+  "stakeholder": "Providers",
+  "profiles": {
+    "20x": { "Program": ["A", "B", "C", "D"] },
+    "Rev5": { "Program": ["B", "C", "D"], "Agency": ["B", "C", "D"] }
+  }
+}
+```
+
+| Type | Permitted paths | Allowed classes per path |
+| --- | --- | --- |
+| `20x` | Program | A, B, C, D |
+| `Rev5` | Program, Agency or both | B, C, D |
+| `A-130` | Agency | G |
+
+Each listed type has at least one path. Each path lists one or more distinct
+classes. A subset ID ending in `X` requires 20x alone. An empty `profiles` map
+marks a profile-independent responsibility, such as the assessor rules in
+`FRR.MKT.info.subsets.IAS`. Provider and agency provider rules need a profile.
+The dataset's `info.meta.profiles` identifies the available profiles. The Phase 4
+overlay covers 20x D and A-130 G only for participants in the relevant pilot.
+
+For example, `FRR.FRC.info.subsets.APS.applicability.profiles.Rev5.Agency`
+lists B, C and D. That subset has no Program path. After selecting a path,
+apply any [rule overrides](#frr-class-applicability).
+
 ## FRR Display Order
 
 Use `display_order` to display the rules in each FRR subset. The rule keys in
@@ -101,7 +135,7 @@ The meaning of `varies_by_class` depends on the section:
 | Section | Class keys | Contract |
 | --- | --- | --- |
 | FRD | None | Definitions have no structured class overrides. |
-| FRR | `a`, `b`, `c`, `d` | Optional partial content overrides; optional `applicable` boolean adjusts subset class membership. |
+| FRR | `a`, `b`, `c`, `d`, `g` | Optional partial content overrides. The optional `applicable` boolean adjusts subset class membership. |
 | KSI | `a`, `b`, `c`, `d` | Optional partial content overrides, including `force`; effective statements and forces are required for all four classes. |
 | CTL | `b`, `c`, `d` | All three class entries and their `force` values are required. Each control also requires `assess_yearly_by_class` booleans for all three classes. |
 
@@ -140,19 +174,21 @@ and other required fields still follow the schema. The schema defines the allowe
 
 ### FRR Class Applicability
 
-Resolve subset applicability first, then read
-`varies_by_class.<class>.applicable`:
+Check the [common subset declaration](#frr-subset-applicability) and any
+declaration for the rule's framework bucket. A rule in `data.rev5` uses only
+the `Rev5` paths, even when the common declaration also covers 20x. Apply
+`varies_by_class.<class>.applicable` to each covered path.
 
 | Value | Meaning |
 | --- | --- |
-| `true` | Include the class even if the subset does not include it. |
-| `false` | Exclude the class even if the subset includes it. |
-| Omitted | Inherit the subset's class membership. |
+| `true` | Add the class to each declared path that permits it. |
+| `false` | Remove the class from every covered path. Drop paths left empty. |
+| Omitted | Inherit the class list for that type and path. |
 
-Omit the property to leave it unspecified; null and empty strings are invalid.
-A class entry may contain only `applicable`. This changes class membership,
-not framework, certification path, or actor applicability. Subset-level
-`applicability` and the requirement's `affects` remain relevant.
+For example, `FRR.CCM.data.all.OCR.CCM-OCR-AVL` adds Class A to the 20x
+Program path. Both Rev5 paths still cover only B–D. An override cannot create
+a type or path or change the stakeholder. Omit `applicable` to inherit membership.
+Null and empty strings are invalid. An exclusion must contain only `applicable: false`.
 
 `applicable` is supported only in FRR. KSI and CTL do not accept this flag.
 A `MAY` force does not mean `applicable: false`.
@@ -226,8 +262,7 @@ Apply it only to confirmed participants.
 The current schema rejects `force_by_class`, rule-level `applicability`, and
 class-level `applies` or `applicability.add`/`applicability.exclude`. Their
 replacements are class `force` overrides and FRR's optional `applicable` flag.
-Subset-level `applicability` is unchanged. Historical `updated` comments may
-still mention former field names; those comments are not the current contract.
+Historical `updated` comments may still mention former field names.
 Use the schema shipped with the dataset version you consume.
 
 JSON Schema checks the stored shapes and KSI statement/force coverage. Full

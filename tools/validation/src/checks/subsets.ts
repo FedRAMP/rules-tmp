@@ -87,11 +87,11 @@ export const declarations: RecordCheck = ({ declarations, groups, source }) => {
         issues.push({
           code: "uncovered-bucket",
           severity: "error",
-          at: source.at(pointer, true),
-          related: group.declarations.map((d) => source.at(d.pointer + "/applicability/types")),
+          at: source.at(group.declarations[0]!.pointer + "/applicability/profiles"),
+          related: [source.at(pointer, true)],
           message: "The common declaration does not cover the data framework.",
           expected: framework(bucket),
-          actual: group.declarations.map((d) => d.dimensions.types),
+          actual: group.declarations[0]!.dimensions.profileTypes,
           correction: "Check the data bucket or supply a compatible declaration in this process.",
         });
       }
@@ -103,9 +103,9 @@ export const declarations: RecordCheck = ({ declarations, groups, source }) => {
       issues.push({
         code: "framework-mismatch",
         severity: "error",
-        at: source.at(pointer + "/applicability/types"),
+        at: source.at(pointer + "/applicability/profiles"),
         expected: framework(scope),
-        actual: declaration.dimensions.types,
+        actual: declaration.dimensions.profileTypes,
         message: `Subset ${id} declares a type outside its ${scope} scope.`,
         correction: "Correct the type or move the declaration to its matching scope.",
       });

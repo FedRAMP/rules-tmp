@@ -33,26 +33,23 @@ test("the source alone selects downloads, including upper-case class names", () 
 test("do not borrow another declaration's class, paths, type or audience", () => {
   const d = document();
   const shared = d.FRR.ABC.info.subsets.DEF;
-  shared.applicability.classes = ["B"];
+  shared.applicability.profiles = { "20x": { Program: ["B"] } };
   const local = structuredClone(subset);
-  local.applicability.types = ["Rev5"];
-  local.applicability.paths = ["Agency"];
+  local.applicability.profiles = { Rev5: { Agency: ["B"] } };
   Object.assign(d.FRR.ABC.info, { "20x": { subsets: { DEF: local } } });
   Object.assign(d.FRR.ABC, { data: { "20x": { DEF: { "ABC-DEF-ONE": { ...rule } } } } });
   expect(projection(d, a).FRR).toEqual({});
-  local.applicability.types = ["20x"];
+  local.applicability.profiles = { "20x": { Program: ["A"] } };
   const p = projection(d, a).FRR.ABC;
   expect(p.info.subsets).toEqual({});
   expect(p.info["20x"].subsets.DEF.applicability).toEqual({
-    types: ["20x"],
-    classes: ["A"],
-    paths: ["Agency"],
-    affects: ["Providers"],
+    stakeholder: "Providers",
+    profiles: { "20x": { Program: ["A"] } },
   });
-  local.applicability.affects = ["Agency Providers"];
+  local.applicability.stakeholder = "Agency Providers";
   expect(projection(d, a).FRR).toEqual({});
-  local.applicability.affects = ["Providers"];
-  local.applicability.paths = [];
+  local.applicability.stakeholder = "Providers";
+  local.applicability.profiles = {};
   expect(projection(d, a).FRR).toEqual({});
 });
 
@@ -61,7 +58,7 @@ test("provider display order filters the curated sequence by class and framework
   const { info, data } = d.FRR.ABC;
   const order = ["ABC-DEF-TWO", "ABC-DEF-REV", "ABC-DEF-ONE", "ABC-DEF-OPT"];
   info.subsets.DEF.display_order = order;
-  info.subsets.DEF.applicability.types.push("Rev5");
+  info.subsets.DEF.applicability.profiles.Rev5 = { Program: ["B"] };
   Object.assign(data.all.DEF, {
     "ABC-DEF-OPT": { ...rule, varies_by_class: { a: { applicable: false } } },
   });
@@ -81,7 +78,7 @@ test("provider display order filters the curated sequence by class and framework
 test("actual class inclusion, exclusion, replacement, dates and defaults survive projection", () => {
   const d = document();
   const member = d.FRR.ABC.data.all.DEF["ABC-DEF-ONE"];
-  d.FRR.ABC.info.subsets.DEF.applicability.classes = ["B"];
+  d.FRR.ABC.info.subsets.DEF.applicability.profiles = { "20x": { Program: ["B"] } };
   const date = {
     obtain: "2040-01-01",
     maintain: "2040-01-01",
@@ -214,7 +211,7 @@ test("enrichment uses the full index and only the text included in the projectio
 
 test("class-independent rules retain their common force in the consolidated inventory", () => {
   const d = document();
-  d.FRR.ABC.info.subsets.DEF.applicability.classes = [];
+  d.FRR.ABC.info.subsets.DEF.applicability.profiles = {};
   const { info } = JSON.parse(JSON.stringify(expectedEnriched(index(d))));
   expect(info.enriched.index["ABC-DEF-ONE"].force).toBe("MUST");
   expect(info.enriched.summary.rules).toEqual({ total: 3, MUST: 3 });
@@ -348,4 +345,21 @@ test("numeric changes smaller than a machine unit survive projection at common a
       },
     ]);
   }
+});
+
+test("Rev5 exports narrow each path and include an added class on every declared path", () => {
+  const d = document();
+  const { info, data } = d.FRR.ABC;
+  info.subsets.DEF.applicability.profiles = { Rev5: { Program: ["C"], Agency: ["B"] } };
+  const read = () => projection(d, b).FRR.ABC.info.subsets.DEF.applicability;
+  expect(read()).toEqual({
+    stakeholder: "Providers",
+    profiles: { Rev5: { Agency: ["B"] } },
+  });
+  Object.assign(data.all.DEF, {
+    "ABC-DEF-TWO": { ...rule, varies_by_class: { b: { applicable: true } } },
+  });
+  expect(read()).toMatchObject({
+    profiles: { Rev5: { Program: ["B"], Agency: ["B"] } },
+  });
 });

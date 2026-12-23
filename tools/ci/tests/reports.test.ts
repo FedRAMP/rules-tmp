@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { collectOverall, renderOverall } from "../../reports/overall";
 import { renderProfile } from "../../reports/profile";
-import { collectProfile } from "../../rules/profile";
-import type { RulesDocument } from "../../rules/types";
+import { collectProfile, type SelectedPaths } from "../../rules/profile";
+import type { CertificationType, ClassName, RulesDocument } from "../../rules/types";
 import { document } from "../../validation/tests/fixtures";
 
 test("overall counts populated subsets, controls and indicators separately", () => {
@@ -86,4 +86,32 @@ test("the text CLI keeps help and supported profiles on stdout and usage errors 
     [["profile", "20x", "Z"], "Unknown class"],
   ] as const)
     expect(run(...args)).toEqual({ status: 1, out: "", err: expect.stringContaining(message) });
+});
+
+test("provider selection applies each override only on eligible paths for that stakeholder", () => {
+  const data = document() as RulesDocument;
+  const process = data.FRR.ABC!;
+  const subset = process.info.subsets!.DEF!;
+  const member = process.data.all!.DEF!["ABC-DEF-ONE"]!;
+  subset.applicability.profiles = {
+    "20x": { Program: ["B"] },
+    Rev5: { Program: ["C"], Agency: ["B"] },
+  };
+  member.varies_by_class = { a: { applicable: true }, g: { applicable: true } };
+  const selected: SelectedPaths = new Map();
+  const matches = (type: CertificationType, name: ClassName) => {
+    selected.clear();
+    return collectProfile(data, type, name, selected).some((r) => r.id === "ABC-DEF-ONE");
+  };
+  expect(matches("Rev5", "A")).toBe(false);
+  expect(matches("Rev5", "G")).toBe(false);
+  expect(matches("Rev5", "B")).toBe(true);
+  expect([...selected.get(subset)!]).toEqual(["Agency"]);
+  member.varies_by_class.b = { applicable: true };
+  expect(matches("Rev5", "B")).toBe(true);
+  expect(selected.get(subset)).toEqual(new Set(["Program", "Agency"]));
+  expect(matches("20x", "A")).toBe(true);
+  expect(matches("20x", "G")).toBe(false);
+  subset.applicability.stakeholder = "Assessors";
+  expect(matches("20x", "A")).toBe(false);
 });

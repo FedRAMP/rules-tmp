@@ -40,11 +40,10 @@ export const indicator = {
   updated,
   force: content.force,
 };
+export type Profiles = Record<string, Record<string, string[]>>;
 export const applicability = {
-  types: ["20x"],
-  paths: ["Program"],
-  classes: ["A", "B"],
-  affects: ["Providers"],
+  stakeholder: "Providers",
+  profiles: { "20x": { Program: ["A", "B"] } } as Profiles,
 };
 export const subset = {
   name: "Service",
@@ -84,10 +83,8 @@ function processInfo(web_name: string, id: string) {
           name: "Baseline",
           description: "Baseline controls.",
           applicability: {
-            types: ["Rev5"],
-            paths: ["Agency"],
-            classes: ["B", "C", "D"],
-            affects: ["Providers"],
+            stakeholder: "Providers",
+            profiles: { Rev5: { Agency: ["B", "C", "D"] } },
           },
           display_order: [id],
         },

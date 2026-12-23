@@ -110,7 +110,12 @@ const misplaced = {
     ABC: {
       info: {
         subsets: {
-          DEF: { applicability: { affects: ["FedRAMP"], types: [], paths: [], classes: [] } },
+          DEF: {
+            applicability: {
+              stakeholder: "FedRAMP",
+              profiles: {},
+            },
+          },
         },
       },
       data: { all: { DEF: { "XYZ-QRS-T12": member } } },
