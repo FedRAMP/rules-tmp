@@ -302,7 +302,7 @@ export function preview(old: Golden, next: Golden) {
 export function accept(next: Golden, approved: string) {
   if (!/^[a-f0-9]{64}$/.test(approved) || next.sha256 !== approved)
     throw new Error("Preview again and approve the exact schema SHA-256.");
-  const path = fileURLToPath(new URL("../../" + file, import.meta.url));
+  const path = fileURLToPath(new URL("../../data/" + file, import.meta.url));
   const bytes = JSON.stringify(next, null, 2) + "\n";
   if (readFileSync(path, "utf8") === bytes) return false;
   const tmp = mkdtempSync(join(dirname(path), ".schema-"));

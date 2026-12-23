@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import policy from "../order-config.json";
+import policy from "../data/order-config.json";
 import { renderText, runRules } from "../src";
 import { history } from "../src/checks/history";
 import { layout } from "../src/checks/layout";

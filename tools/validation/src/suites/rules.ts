@@ -353,7 +353,7 @@ function recordId(pointer: string) {
   }
 }
 
-const defaultOrdering = fileURLToPath(new URL("../../order-config.json", import.meta.url));
+const defaultOrdering = fileURLToPath(new URL("../../data/order-config.json", import.meta.url));
 
 // Output verification uses the normal source prerequisites, without pilot
 // lookups, editorial checks or a second schema pass in the combined run.

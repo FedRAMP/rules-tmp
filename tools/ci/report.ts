@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { RunResult, runOutputs, runTools } from "fedramp-rules-validation";
 import { strictJSON } from "fedramp-rules-validation/distribution";
-import config from "../validation.config.json";
+import config from "../configs/validation.json";
 
 type All = Awaited<ReturnType<typeof runTools>>["result"];
 type Outputs = Awaited<ReturnType<typeof runOutputs>>["result"];

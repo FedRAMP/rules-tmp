@@ -59,10 +59,10 @@ export function build(input: Inputs, keep?: string) {
     const dir = join(root, "artifacts");
     mkdirSync(join(dir, "exports"), { recursive: true });
     mkdirSync(join(dir, "tools"));
-    mkdirSync(join(root, "tools"));
+    mkdirSync(join(root, "tools/configs"), { recursive: true });
     copyFileSync(join(input.project, generator), join(root, generator));
     copyFileSync(join(root, generator), join(dir, generator));
-    cpSync(join(input.project, "tools/src"), join(root, "tools/src"), {
+    cpSync(join(input.project, "tools/rules"), join(root, "tools/rules"), {
       recursive: true,
     });
     symlinkSync(
@@ -71,10 +71,10 @@ export function build(input: Inputs, keep?: string) {
       "dir",
     );
     writeFileSync(
-      join(root, "tools/fedramp-rules.config.json"),
+      join(root, "tools/configs/rules.json"),
       JSON.stringify({
-        rulesFile: "../input.json",
-        schemaFile: "../contract.json",
+        rulesFile: "../../input.json",
+        schemaFile: "../../contract.json",
       }),
     );
     writeFileSync(join(root, "input.json"), input.source.text);

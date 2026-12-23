@@ -45,7 +45,7 @@ export function history(project: string, source: ReturnType<typeof strictJSON>) 
 export async function prepareDistribution(project: string, keep: string, commit: string) {
   if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error("Expected the full commit SHA.");
   const { result, session, files } = await openOutputInputs(
-    join(project, "tools/validation.config.json"),
+    join(project, "tools/configs/validation.json"),
     true,
   );
   const source = session?.sources.get("consolidated");

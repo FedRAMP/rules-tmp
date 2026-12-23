@@ -4,7 +4,13 @@ import { child, object, type Snapshot } from "./json";
 import type { Failure } from "./types";
 
 type Source = { id: string; role: "consolidated" | "overlay"; path: string; base?: string };
-type Config = { schema: string; ordering?: string; toolsProject?: string; sources: Source[] };
+type Config = {
+  schema: string;
+  ordering?: string;
+  outputBase?: string;
+  toolsProject?: string;
+  sources: Source[];
+};
 
 function filled(value: unknown): value is string {
   return typeof value === "string" && !!value.trim();
@@ -42,13 +48,15 @@ export function configure(
     return;
   }
   for (const key of Object.keys(value)) {
-    if (!["schema", "ordering", "toolsProject", "sources"].includes(key)) {
+    if (!["schema", "ordering", "outputBase", "toolsProject", "sources"].includes(key)) {
       invalid(child("", key), `Unknown option ${key}. The rules suite has a fixed check list.`);
     }
   }
   if (!filled(value.schema)) invalid("", "Supply a schema path.");
   if (value.ordering !== undefined && !filled(value.ordering))
     invalid("/ordering", "Supply an ordering path.");
+  if (value.outputBase !== undefined && !filled(value.outputBase))
+    invalid("/outputBase", "Supply a base directory for relative build and project paths.");
   if (value.toolsProject !== undefined && !filled(value.toolsProject))
     invalid("/toolsProject", "Supply the host tools tsconfig path.");
 
@@ -114,5 +122,8 @@ export function configure(
   const toolsProject = filled(value.toolsProject)
     ? resolve(dirname(file), value.toolsProject)
     : undefined;
-  return { schema, ordering, toolsProject, sources: [...bases, ...overlays] };
+  const outputBase = filled(value.outputBase)
+    ? resolve(dirname(file), value.outputBase)
+    : undefined;
+  return { schema, ordering, outputBase, toolsProject, sources: [...bases, ...overlays] };
 }

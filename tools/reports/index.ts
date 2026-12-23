@@ -1,10 +1,11 @@
-import { releaseName } from "../version";
-import { loadRulesDocument, loadSchemaDocument } from "../rules";
-import { requireStringEnum } from "../schema-metadata";
-import { validateSchema } from "../schema-validation";
-import type { CertificationType, ClassName, RulesDocument } from "../types";
+import { releaseName } from "../rules/version";
+import { loadRulesDocument, loadSchemaDocument } from "../rules/load";
+import { requireStringEnum } from "../rules/schema-metadata";
+import { validateSchema } from "../rules/schema-validation";
+import type { CertificationType, ClassName, RulesDocument } from "../rules/types";
 import { collectOverall, renderOverall } from "./overall";
-import { collectProfile, renderProfile } from "./profile";
+import { collectProfile } from "../rules/profile";
+import { renderProfile } from "./profile";
 
 interface ReportContext {
   document: RulesDocument;

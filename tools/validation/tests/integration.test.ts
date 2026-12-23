@@ -162,8 +162,8 @@ test("a missed seeded defect fails the real CLI and replays independently of the
 test("schema preview, exact approval, stale manual decisions, and repeat acceptance on independent copies", () => {
   const { read, write, cli, cleanup } = isolated();
   try {
-    const manual = read("test-failures.json");
-    const before = read("schema-golden.json");
+    const manual = read("data/test-failures.json");
+    const before = read("data/schema-golden.json");
     const candidate = JSON.parse(read("schema.json"));
     delete candidate.properties.info.properties.last_updated.format;
     candidate.$defs.force_enum.enum.push("$future");
@@ -189,18 +189,18 @@ test("schema preview, exact approval, stale manual decisions, and repeat accepta
     expect(preview.replay[0].command).not.toContain("accept");
     expect(preview.checks.counts.failures).toBe(0);
     expect(cli("schema", "--accept", "0".repeat(64)).status).toBe(2);
-    expect(read("schema-golden.json")).toBe(before);
+    expect(read("data/schema-golden.json")).toBe(before);
     const accepted = cli("schema", "--accept", sha);
     expect(accepted.accepted).toBe(true);
     expect(accepted.status).toBe(1);
     expect(accepted.review).toContain("name-and-force");
-    const after = read("schema-golden.json");
+    const after = read("data/schema-golden.json");
     expect(after).not.toBe(before);
     expect(JSON.parse(after).sha256).toBe(sha);
     expect(after).not.toContain("schema-format-metadata");
     expect(cli("schema", "--accept", sha).accepted).toBe(false);
-    expect(read("schema-golden.json")).toBe(after);
-    expect(read("test-failures.json")).toBe(manual);
+    expect(read("data/schema-golden.json")).toBe(after);
+    expect(read("data/test-failures.json")).toBe(manual);
     expect(read("schema.json")).toBe(bytes);
     const fresh = cli("catalog");
     expect(fresh.drift).toBe(false);
@@ -212,13 +212,13 @@ test("schema preview, exact approval, stale manual decisions, and repeat accepta
     ).toEqual(["name-and-force"]);
     const malformed = JSON.parse(manual);
     malformed[0].pass = ["unknown"];
-    write("test-failures.json", JSON.stringify(malformed));
+    write("data/test-failures.json", JSON.stringify(malformed));
     const shifted = bytes + "\n";
     write("schema.json", shifted);
     const blocked = cli("schema", "--accept", createHash("sha256").update(shifted).digest("hex"));
     expect(blocked.status).toBe(2);
     expect(blocked.accepted).toBeUndefined();
-    expect(read("schema-golden.json")).toBe(after);
+    expect(read("data/schema-golden.json")).toBe(after);
   } finally {
     cleanup();
   }

@@ -71,7 +71,7 @@ function processes(records: Records, { framework, type, key, frameworks }: Profi
   for (const rule of records.rules) {
     const { bucket, process, subset } = rule.group;
     if (bucket !== "all" && bucket !== framework) continue;
-    // Phase 2 indexes and resolvers are independent of tools/src and the
+    // Validation indexes and resolvers are independent of tools/rules and the
     // exporter. Each choice retains its own audience, paths, type and class.
     const choices = membership(rule).profiles.filter(
       (choice) =>

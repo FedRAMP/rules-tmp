@@ -1,5 +1,5 @@
-import { visitIndicators, visitRequirements } from "../traversal";
-import type { RulesDocument } from "../types";
+import { visitIndicators, visitRequirements } from "../rules/traversal";
+import type { RulesDocument } from "../rules/types";
 
 export function collectOverall(document: RulesDocument) {
   let subsets = 0;

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runOutputs } from "../src";
@@ -27,8 +27,7 @@ test("supplied outputs use the same source and generator and expose independent 
       ],
     });
     const run = async () =>
-      (await runOutputs(join(dir, "config.json"), "exports", { build: ".", project: "." }))
-        .result;
+      (await runOutputs(join(dir, "config.json"), "exports", { build: ".", project: "." })).result;
     const clean = await run();
     expect(clean.status).toBe(0);
     expect(clean.builds).toBe(0);
@@ -75,4 +74,29 @@ test("a failed export cannot count as a successful local release build", () => {
   expect(outcomes(plan, index({ calls }).source)).toMatchObject([
     { code: "export-failed", at: { pointer: "/calls/0" } },
   ]);
+});
+
+test("nested configs keep relative build paths and the default project rooted at the host", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "nested-config-"));
+  try {
+    const { write } = supplied(dir, sha(JSON.stringify(document())), sha(JSON.stringify(schema)));
+    mkdirSync(join(dir, "tools/configs"));
+    write("rules.json", document());
+    write("schema.json", schema);
+    const path = "tools/configs/validation.json";
+    const settings = {
+      schema: "../../schema.json",
+      sources: [{ role: "consolidated", id: "source", path: "../../rules.json" }],
+    };
+    const run = async () => (await runOutputs(join(dir, path), "exports", { build: ".." })).result;
+    write(path, { ...settings, outputBase: ".." });
+    const result = await run();
+    expect(result.status).toBe(0);
+    expect(result.builds).toBe(0);
+    expect(result.completed).toContain("exports.generator");
+    write(path, { ...settings, outputBase: " " });
+    expect((await run()).baseline.failures[0]?.at.pointer).toBe("/outputBase");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -1,6 +1,6 @@
 # Rules releases
 
-Build a release locally with the [pinned Bun](../../mise.toml). The [manual workflow](../../.github/workflows/release.yml) uses the same TypeScript producer and verifier. On this branch the workflow and [service client](github.ts) require **FedRAMP/rules-tmp** and repository ID **1508746336**. Never dispatch in the parent. The [fork settings](fork.ts) also mark test releases and keep issue and contributor text inside a literal Markdown block.
+Build a release locally with the [pinned Bun](../../mise.toml). The [manual workflow](../../.github/workflows/release.yml) uses the same TypeScript producer and verifier. On this branch the workflow and [service client](../release/github.ts) require **FedRAMP/rules-tmp** and repository ID **1508746336**. Never dispatch in the parent. The [fork settings](../release/fork.ts) also mark test releases and keep issue and contributor text inside a literal Markdown block.
 
 The sole dataset for publication and exports is [fedramp-consolidated-rules.json](../../fedramp-consolidated-rules.json). Use its matching schema and the consolidated section of the changelog. Distribute any other datasets by direct link to their current commit separately. The repository's full source check remains independent.
 
@@ -24,7 +24,7 @@ The build prints the versioned ZIP path. No GitHub client, credentials or networ
 | `fcr-<version>/` | Exact readable and minified JSON members in their ZIP layout |
 | `verification.json`, `verification.log` | Machine report and human diagnostics including the separate ZIP hash |
 
-The builder calls the [shared producer](../validation/src/outputs/build.ts) once. It uses the existing exporter, the schema's request vocabulary and Bun's native ZIP support. Verification reads the prepared output, so the report shows zero builds. The shared push workload builds once internally. `test:outputs --build` can replay either type of output. Exit 1 indicates findings and 2 indicates incomplete verification.
+The builder calls the [shared producer](../validation/src/outputs/build.ts) once. It uses the existing exporter, the schema's request vocabulary and Bun's native ZIP support. Bun 1.5.0 marks this API experimental and may print a warning to stderr. Verification reads the prepared output, so the report shows zero builds. The shared push workload builds once internally. `test:outputs --build` can replay either type of output. Exit 1 indicates findings and 2 indicates incomplete verification.
 
 To reproduce the two read-only workflow jobs separately from `tools/`, keep the digest outside the candidate. To replay a hosted artifact, supply the SHA and digest from the run, check out that revision and use the downloaded candidate directory. Never regenerate a missing digest from untrusted bytes.
 
@@ -125,7 +125,7 @@ For a 403, inspect the failing HTTP method, endpoint, GitHub response, effective
 
 Use `force_replace` to deliberately reissue the newest release in a test fork. Select the target repository and commit before dispatch. Preview the replacement first with both `dry_run` and `force_replace` checked. Publication requires `main` and `release: true`.
 
-A replacement retains the existing release ID, moves it to draft, replaces its ZIP and notes, republishes it as latest, and updates the version and `2026` tags. This changes the bytes consumers receive at a pinned URL. The helper can repair an orphaned moving tag. A newer published version, GitHub release immutability, or tag protection can prevent replacement. Use the workflow for these operations. Local release commands cannot publish.
+A replacement retains the existing release ID, moves it to draft, replaces its ZIP and notes, republishes it as latest, and updates the version and `2026` tags. This can change the bytes consumers receive at a pinned URL. The helper can repair an orphaned moving tag. A newer published version, GitHub release immutability, or tag protection can prevent replacement. Use the workflow for these operations. Local release commands cannot publish.
 
 ## Failures and retries
 
@@ -133,4 +133,4 @@ Publication creates a version tag and draft release, uploads and verifies the ZI
 
 Retry the same commit and inputs while main is unchanged. Use a fresh dispatch or **Re-run all jobs**. The helper accepts matching tags, notes, and ZIPs, and resumes a missing upload on a matching draft. Conflicting content or an unrecognized partial upload requires inspection. Retry an interrupted force replacement with the same force setting. To release corrected content to consumers, prepare a new version and dispatch a new run.
 
-For workflow edits run `actionlint .github/workflows/*.yml`. Version 1.7.12 needs the narrow `-ignore 'label "ubuntu-26.04" is unknown'` allowance for the hosted runner label. See the [fork checklist](../../TEST-HOSTED.md) and [verification results](../../TEST-INTEGRATION.md#fork-verification-on-main).
+For workflow edits run `actionlint .github/workflows/*.yml`. Version 1.7.12 needs the narrow `-ignore 'label "ubuntu-26.04" is unknown'` allowance for the hosted runner label. See the [fork verification record](verification.md).

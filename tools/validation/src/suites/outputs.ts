@@ -44,7 +44,8 @@ export async function verifyOutputs(
   options: OutputOptions,
   baseline: Baseline,
 ) {
-  const base = dirname(resolve(configPath));
+  // Keep project and build paths stable when a host groups its configs in a subdirectory.
+  const base = baseline.session?.outputBase ?? dirname(resolve(configPath));
   const project = resolve(base, options.project ?? "..");
   const release = suite !== "exports";
   const exports = suite !== "release";

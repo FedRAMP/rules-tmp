@@ -126,6 +126,7 @@ async function execute(
 export type Session = {
   raw: Finding[];
   toolsProject?: string;
+  outputBase?: string;
   schema?: Snapshot;
   ordering?: Snapshot;
   sources: Map<string, Snapshot>;
@@ -183,6 +184,7 @@ export async function run(
     session = {
       raw: result.findings,
       toolsProject: config.toolsProject,
+      outputBase: config.outputBase,
       schema,
       ordering,
       sources: readable,

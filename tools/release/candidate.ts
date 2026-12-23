@@ -12,11 +12,13 @@ import {
   sha,
   strictJSON,
 } from "fedramp-rules-validation/distribution";
-import { releaseName } from "../src/version";
-import type { RulesDocument } from "../src/types";
+import { releaseName } from "../rules/version";
+import type { RulesDocument } from "../rules/types";
 
 export const project = resolve(import.meta.dir, "../..");
-export const config = join(project, "tools/validation.config.json");
+const configName = "tools/configs/validation.json";
+const rulesConfig = "tools/configs/rules.json";
+export const config = join(project, configName);
 
 function directory(path: string) {
   if (!lstatSync(path).isDirectory()) throw new Error("Expected a directory, not a link: " + path);
@@ -33,10 +35,10 @@ function read(root: string, name: string) {
 function inputs() {
   const paths = [
     "schemas/" + schemaFile,
-    "tools/setup-validation.sh",
+    "tools/scripts/setup-validation.sh",
     "mise.toml",
     generator,
-    "tools/fedramp-rules.config.json",
+    rulesConfig,
     "tools/tsconfig.json",
     "tools/validation/tsconfig.json",
     "tools/package.json",
@@ -47,7 +49,7 @@ function inputs() {
   ];
   for (const dir of [
     "tools/ci",
-    "tools/src",
+    "tools/rules",
     "tools/validation/src",
     "tools/release",
     ".github/actions",
@@ -59,7 +61,6 @@ function inputs() {
   }
   const hashes = Object.fromEntries(paths.sort().map((name) => [name, sha(read(project, name))]));
   // Bind only configuration and history used to produce this distribution.
-  const configName = "tools/validation.config.json";
   const { schema, sources } = strictJSON(configName, read(project, configName)).value as {
     schema: string;
     sources: { id: string; role: string; path: string }[];
@@ -68,8 +69,8 @@ function inputs() {
   if (
     selected.length !== 1 ||
     selected[0]!.id !== "consolidated" ||
-    resolve(project, "tools", selected[0]!.path) !== join(project, rulesFile) ||
-    resolve(project, "tools", schema) !== join(project, "schemas", schemaFile)
+    resolve(project, "tools/configs", selected[0]!.path) !== join(project, rulesFile) ||
+    resolve(project, "tools/configs", schema) !== join(project, "schemas", schemaFile)
   )
     throw new Error("Validation configuration does not match the release inputs.");
   hashes[configName] = sha(JSON.stringify({ schema, sources: selected }));
@@ -130,11 +131,13 @@ function identity(dir: string, commit: string, original?: ReturnType<typeof inpu
 
 export async function prepare(dir: string, commit: string) {
   const before = inputs();
-  const exporter = strictJSON("exporter config", read(project, "tools/fedramp-rules.config.json"))
-    .value as Record<string, string>;
+  const exporter = strictJSON("exporter config", read(project, rulesConfig)).value as Record<
+    string,
+    string
+  >;
   if (
-    resolve(project, "tools", exporter.rulesFile!) !== join(project, rulesFile) ||
-    resolve(project, "tools", exporter.schemaFile!) !== join(project, "schemas", schemaFile)
+    resolve(project, "tools/configs", exporter.rulesFile!) !== join(project, rulesFile) ||
+    resolve(project, "tools/configs", exporter.schemaFile!) !== join(project, "schemas", schemaFile)
   )
     throw new Error("Exporter configuration does not match the release inputs.");
   await prepareDistribution(project, dir, commit);

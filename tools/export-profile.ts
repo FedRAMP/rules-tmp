@@ -1,8 +1,8 @@
-import { resolveClassContent } from "./src/class-content";
-import { collectControlMetadataIssues } from "./src/control-metadata";
-import { collectProfile } from "./src/reports/profile";
-import { loadRulesDocument } from "./src/rules";
-import { validateSchema } from "./src/schema-validation";
+import { resolveClassContent } from "./rules/class-content";
+import { collectControlMetadataIssues } from "./rules/control-metadata";
+import { collectProfile } from "./rules/profile";
+import { loadRulesDocument } from "./rules/load";
+import { validateSchema } from "./rules/schema-validation";
 import type {
   CertificationType,
   ClassName,
@@ -10,7 +10,7 @@ import type {
   DatasetMeta,
   FrrSubsetDefinition,
   RulesDocument,
-} from "./src/types";
+} from "./rules/types";
 
 const usage = "Usage: bun export-profile.ts <definitions | 20x A-C | rev5 B-D>";
 

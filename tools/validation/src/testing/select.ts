@@ -11,7 +11,7 @@ function targets(records: Records, schema: unknown, base?: Records) {
     list.push({ pointer, bindings });
     found.set(name, list);
   }
-  const { source, rules, definitions, indicators, controls, declarations, groups } = records;
+  const { source, rules, definitions, indicators, declarations, groups } = records;
   const root = source.value;
   const legacy = get(schema, "/$defs/history_version/anyOf/1/enum");
   const undated =

@@ -14,7 +14,7 @@ import Ajv2020 from "ajv/dist/2020";
 import addFormats from "ajv-formats";
 import type { AnySchema, ErrorObject } from "ajv";
 
-import { loadSchemaDocument } from "./rules";
+import { loadSchemaDocument } from "./load";
 
 export function validateSchema(
   document: RulesDocument,

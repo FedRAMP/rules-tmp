@@ -192,7 +192,7 @@ checks; schema validity alone does not prove source agreement or compliance.
 For local [setup](tools/README.md#setup) and [validation](tools/README.md#checks),
 run `bun run check` in `tools/` for fast source feedback. Every push runs
 `bun run test:all`, which adds the tooling, export and consolidated release
-checks. See [fork verification](TEST-INTEGRATION.md#fork-verification-on-main) for local and hosted results.
+checks. See [fork verification](tools/docs/verification.md) for local and hosted results.
 
 ## Related resources
 
@@ -209,8 +209,8 @@ Use the [tools README](tools/README.md) for setup, commands, and their side effe
 For release names, join `info.meta.baseline` and the two-digit `info.version` with `.v`.
 For example, `"CR26"` and `"33"` identify release `CR26.v33`.
 
-Build offline from `tools/` with `bun run release:build --out ../dist` using a fresh destination. The manual **Release FedRAMP Consolidated Rules** workflow on this branch is locked to the rules-tmp test fork. Use only the consolidated source for releases and exports. Other datasets are available separately by direct commit link.
+Build offline from `tools/` with `bun run release:build --out "$(mktemp -d)/release"` or choose a fresh destination. The manual **Release FedRAMP Consolidated Rules** workflow on this branch is locked to the rules-tmp test fork. Use only the consolidated source for releases and exports. Other datasets are available separately by direct commit link.
 The release ZIP includes the consolidated rules and schema, definitions, and provider profiles in formatted and minified JSON. The `2026` tag follows the newest published release.
 
-See [the release guide](tools/release/README.md) for previewing, publishing,
+See [the release guide](tools/docs/releases.md) for previewing, publishing,
 consumer URL patterns, setup, and recovery. Commits alone do not publish releases.
