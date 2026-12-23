@@ -27,6 +27,7 @@ export function configure(
   config: Snapshot,
   failures: Failure[],
   defaultOrdering?: string,
+  consolidatedOnly = false,
 ): Config | undefined {
   const { value } = config;
   function invalid(path: string, message: string) {
@@ -66,6 +67,7 @@ export function configure(
   const ids = new Set(["config", "ordering", "schema"]);
   const sources: Source[] = [];
   for (const [index, source] of value.sources.entries()) {
+    if (consolidatedOnly && object(source) && source.role === "overlay") continue;
     const pointer = child("/sources", index);
     if (
       !object(source) ||

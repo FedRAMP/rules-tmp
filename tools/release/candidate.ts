@@ -19,8 +19,7 @@ export const project = resolve(import.meta.dir, "../..");
 export const config = join(project, "tools/validation.config.json");
 
 function directory(path: string) {
-  if (!lstatSync(path).isDirectory())
-    throw new Error("Expected a directory, not a link: " + path);
+  if (!lstatSync(path).isDirectory()) throw new Error("Expected a directory, not a link: " + path);
 }
 
 function read(root: string, name: string) {
@@ -33,13 +32,11 @@ function read(root: string, name: string) {
 // A stable, sorted project-relative inventory, independent of the install path.
 function inputs() {
   const paths = [
-    rulesFile,
     "schemas/" + schemaFile,
-    "CHANGELOG.yml",
+    "tools/setup-validation.sh",
     "mise.toml",
     generator,
     "tools/fedramp-rules.config.json",
-    "tools/validation.config.json",
     "tools/tsconfig.json",
     "tools/validation/tsconfig.json",
     "tools/package.json",
@@ -60,14 +57,35 @@ function inputs() {
     for (const path of readdirSync(folder, { recursive: true, encoding: "utf8" }))
       if (/\.(?:ts|yml|sh)$/.test(path)) paths.push(dir + "/" + path);
   }
-  return Object.fromEntries(paths.sort().map((name) => [name, sha(read(project, name))]));
+  const hashes = Object.fromEntries(paths.sort().map((name) => [name, sha(read(project, name))]));
+  // Bind only configuration and history used to produce this distribution.
+  const configName = "tools/validation.config.json";
+  const { schema, sources } = strictJSON(configName, read(project, configName)).value as {
+    schema: string;
+    sources: { id: string; role: string; path: string }[];
+  };
+  const selected = sources.filter((s) => s.role === "consolidated");
+  if (
+    selected.length !== 1 ||
+    selected[0]!.id !== "consolidated" ||
+    resolve(project, "tools", selected[0]!.path) !== join(project, rulesFile) ||
+    resolve(project, "tools", schema) !== join(project, "schemas", schemaFile)
+  )
+    throw new Error("Validation configuration does not match the release inputs.");
+  hashes[configName] = sha(JSON.stringify({ schema, sources: selected }));
+  const bytes = read(project, rulesFile);
+  hashes[rulesFile] = sha(bytes);
+  const source = strictJSON(rulesFile, bytes);
+  const entries = history(project, source);
+  hashes["CHANGELOG.yml"] = sha(JSON.stringify({ [base]: entries }));
+  return { hashes, source, current: entries[0]! };
 }
 
 function identity(dir: string, commit: string, original?: ReturnType<typeof inputs>) {
   if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error("Invalid commit SHA.");
   directory(dir);
   directory(join(dir, "tools"));
-  const source = strictJSON(rulesFile, read(project, rulesFile));
+  const { hashes: current, source, current: entry } = inputs();
   const version = releaseName((source.value as RulesDocument).info);
   if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*\.v[0-9]{2}$/.test(version))
     throw new Error("Invalid release version.");
@@ -80,8 +98,7 @@ function identity(dir: string, commit: string, original?: ReturnType<typeof inpu
     strictJSON(name, files.get(name)!).value as Record<string, unknown>;
   const manifest = json("manifest.json"),
     evidence = json("evidence.json");
-  const current = inputs();
-  if (original && JSON.stringify(current) !== JSON.stringify(original))
+  if (original && JSON.stringify(current) !== JSON.stringify(original.hashes))
     throw new Error("Inputs changed during preparation.");
   if (
     manifest.version !== version ||
@@ -89,6 +106,7 @@ function identity(dir: string, commit: string, original?: ReturnType<typeof inpu
     manifest.asset !== asset ||
     evidence.asset !== asset ||
     evidence.release !== true ||
+    evidence.changelog !== current["CHANGELOG.yml"] ||
     evidence.source !== current[rulesFile] ||
     evidence.schema !== current["schemas/" + schemaFile] ||
     evidence.generator !== current[generator] ||
@@ -102,7 +120,7 @@ function identity(dir: string, commit: string, original?: ReturnType<typeof inpu
     asset,
     commit,
     digest,
-    source,
+    eligible: entry.release,
     dir,
     zip: files.get(asset)!,
     notes: files.get("release-notes.md")!.toString(),
@@ -132,8 +150,7 @@ export function check(dir: string, commit: string, digest: string) {
 export type Candidate = ReturnType<typeof check>;
 
 export function inspect(candidate: Candidate, publish = false) {
-  const current = history(project, candidate.source)[0]!;
-  if (publish && !current.release) throw new Error("Publication requires release: true.");
+  if (publish && !candidate.eligible) throw new Error("Publication requires release: true.");
   const members = distributionFiles(candidate.zip, candidate.version);
   for (const file of [rulesFile, schemaFile]) {
     const path = file === schemaFile ? "schemas/" + file : file;

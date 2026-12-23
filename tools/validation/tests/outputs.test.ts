@@ -22,11 +22,13 @@ test("supplied outputs use the same source and generator and expose independent 
       schema: "schema.json",
       sources: [
         { role: "consolidated", id: "build", path: "rules.json" },
-        { role: "overlay", base: "build", id: "pilot", path: "unavailable.json" },
+        // Even an alias to the primary file is outside output-only configuration.
+        { role: "overlay", base: "build", id: "pilot", path: "rules.json" },
       ],
     });
     const run = async () =>
-      (await runOutputs(join(dir, "config.json"), "exports", { build: ".", project: "." })).result;
+      (await runOutputs(join(dir, "config.json"), "exports", { build: ".", project: "." }))
+        .result;
     const clean = await run();
     expect(clean.status).toBe(0);
     expect(clean.builds).toBe(0);

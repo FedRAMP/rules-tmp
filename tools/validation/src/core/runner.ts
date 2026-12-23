@@ -168,7 +168,8 @@ export async function run(
   }
   const load = createLoader(result, files);
   const { snapshot } = load("config", resolve(configPath), "config");
-  const config = snapshot && configure(configPath, snapshot, result.failures, defaultOrdering);
+  const config =
+    snapshot && configure(configPath, snapshot, result.failures, defaultOrdering, consolidatedOnly);
   if (config) {
     const schema = load("schema", config.schema, "schema").snapshot;
     const ordering =
@@ -213,7 +214,6 @@ export async function run(
       },
     };
     for (const { id, path, role, base } of config.sources) {
-      if (consolidatedOnly && role !== "consolidated") continue;
       const { input, snapshot: source } = load(id, path, role, base);
       if (source) readable.set(id, source);
       if (base && !readable.has(base)) {

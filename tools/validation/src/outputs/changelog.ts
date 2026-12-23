@@ -1,12 +1,4 @@
-import {
-  isAlias,
-  isMap,
-  isNode,
-  isScalar,
-  isSeq,
-  LineCounter,
-  parseDocument,
-} from "yaml";
+import { isAlias, isMap, isNode, isScalar, isSeq, LineCounter, parseDocument } from "yaml";
 import { child, type Snapshot } from "../core/json";
 import { compile } from "../core/schema";
 import type { Diagnostic, Location } from "../core/types";
@@ -14,7 +6,6 @@ import { fields } from "../fedramp/records";
 
 import { qualified, versionKey, compareVersions } from "./history";
 export const section = "fedramp-consolidated-rules";
-export const pilot = "20x-phase4-pilot-rules";
 const notes = { type: "array", items: { type: "string", pattern: "\\S" } };
 const contract = {
   type: "object",
@@ -55,11 +46,7 @@ const contract = {
 
 // Inspect only the selected YAML nodes before conversion to plain JS. This
 // preserves both positions of a repeated key and never imports another series.
-export function changelog(
-  bytes: Uint8Array,
-  onCompile: () => void,
-  whole = false,
-) {
+export function changelog(bytes: Uint8Array, onCompile: () => void) {
   const issues: Diagnostic[] = [];
   let text: string;
   try {
@@ -89,12 +76,7 @@ export function changelog(
     const { line, col: column } = lines.linePos(offset);
     return { sourceId: "changelog", pointer, line, column };
   }
-  function invalid(
-    at: Location,
-    code: string,
-    message: string,
-    first?: Location,
-  ) {
+  function invalid(at: Location, code: string, message: string, first?: Location) {
     issues.push({
       at,
       code,
@@ -104,18 +86,13 @@ export function changelog(
       correction: "Correct the changelog entry and rerun verification.",
     });
   }
-  for (const error of doc.errors)
-    invalid(location("", error.pos[0]), "yaml", error.message);
+  for (const error of doc.errors) invalid(location("", error.pos[0]), "yaml", error.message);
   // Check the original YAML stream before JSON serialization can escape an
   // illegal character and make the local rollup accept a different input.
   for (const match of text.matchAll(
     /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x84\x86-\x9f\ufffe\uffff]/gu,
   ))
-    invalid(
-      location("", match.index),
-      "yaml",
-      "Non-printable character in YAML source.",
-    );
+    invalid(location("", match.index), "yaml", "Non-printable character in YAML source.");
   function read(node: unknown, path: string): unknown {
     const at = location(path, isNode(node) ? node.range?.[0] : 0);
     locations.set(path, at);
@@ -130,35 +107,25 @@ export function changelog(
       if (node.tag !== "tag:yaml.org,2002:" + kind)
         invalid(at, "yaml-tag", "Invalid field tag " + node.tag + ".");
     }
-    if (isSeq(node))
-      return node.items.map((item, i) => read(item, child(path, i)));
+    if (isSeq(node)) return node.items.map((item, i) => read(item, child(path, i)));
     if (isMap(node)) {
       const values = new Map<string, unknown>();
       for (const { key: written, value } of node.items) {
         // An alias can repeat the selected key even at the document root.
         // Preserve its own location and never traverse unrelated values.
         const key = isAlias(written) ? written.resolve(doc) : written;
-        if (!whole && !path && (!isScalar(key) || key.value !== section))
-          continue;
+        if (!path && (!isScalar(key) || key.value !== section)) continue;
         if (!isScalar(key) || typeof key.value !== "string") {
           invalid(at, "yaml-key", "Expected a string field name.");
           continue;
         }
         const pointer = child(path, key.value);
-        const here = location(
-          pointer,
-          isAlias(written) ? written.range?.[0] : key.range?.[0],
-        );
+        const here = location(pointer, isAlias(written) ? written.range?.[0] : key.range?.[0]);
         if (key.tag && key.tag !== "tag:yaml.org,2002:str")
           invalid(here, "yaml-tag", "Unsupported field tag " + key.tag + ".");
         const first = keys.get(pointer);
         if (first) {
-          invalid(
-            here,
-            "duplicate-key",
-            "Repeated changelog key " + key.value + ".",
-            first,
-          );
+          invalid(here, "duplicate-key", "Repeated changelog key " + key.value + ".", first);
           continue;
         }
         keys.set(pointer, here);
@@ -174,19 +141,10 @@ export function changelog(
         typeof node.value === "boolean" &&
         !/^(true|false)$/i.test(node.source ?? "")
       )
-        invalid(
-          at,
-          "boolean",
-          "Use true or false for boolean flags. Quote prose strings.",
-        );
+        invalid(at, "boolean", "Use true or false for boolean flags. Quote prose strings.");
       return node.value;
     }
-    if (node)
-      invalid(
-        at,
-        "yaml-value",
-        "Use explicit values in the consolidated section.",
-      );
+    if (node) invalid(at, "yaml-value", "Use explicit values in the consolidated section.");
     return null;
   }
   if (issues.length) return { issues };
@@ -200,32 +158,17 @@ export function changelog(
     at: (pointer, key) =>
       (key && keys.get(pointer)) || locations.get(pointer) || location(pointer),
   };
-  const schema = whole
-    ? {
-        ...contract,
-        additionalProperties: false,
-        properties: {
-          ...contract.properties,
-          [pilot]: contract.properties[section],
-        },
-      }
-    : contract;
-  issues.push(...compile(schema, onCompile)(snapshot));
+  issues.push(...compile(contract, onCompile)(snapshot));
   return { issues, snapshot };
 }
 
-export function agreement(log: Snapshot, source: Snapshot, dataset = section) {
-  const prefix = "/" + dataset;
+export function agreement(log: Snapshot, source: Snapshot) {
+  const prefix = "/" + section;
   const issues: Diagnostic[] = [];
   const info = fields(fields(source.value).info);
-  // Pilot history is checked for structural integrity and ordering only.
-  const baseline = dataset === pilot ? "20xP4" : fields(info.meta).baseline;
-  const entries = fields(log.value)[dataset];
-  if (
-    !Array.isArray(entries) ||
-    !entries.length ||
-    typeof baseline !== "string"
-  )
+  const baseline = fields(info.meta).baseline;
+  const entries = fields(log.value)[section];
+  if (!Array.isArray(entries) || !entries.length || typeof baseline !== "string")
     return { issues };
   const seen = new Map<string, Location>();
   const pending: string[] = [];
@@ -237,10 +180,8 @@ export function agreement(log: Snapshot, source: Snapshot, dataset = section) {
     const path = child(prefix, index);
     const at = log.at(path + "/version");
     const version =
-      typeof row.version === "string"
-        ? qualified(baseline, row.version)
-        : row.version;
-    if (!index && dataset === section) {
+      typeof row.version === "string" ? qualified(baseline, row.version) : row.version;
+    if (!index) {
       for (const [field, expected, actual] of [
         ["version", baseline + ".v" + info.version, version],
         ["last_updated", info.last_updated, row.last_updated],
@@ -253,23 +194,17 @@ export function agreement(log: Snapshot, source: Snapshot, dataset = section) {
             code: "current-" + field,
             expected,
             actual,
-            message:
-              "Newest changelog entry disagrees with the dataset source.",
-            correction:
-              "Reconcile the release name and date with dataset metadata.",
+            message: "Newest changelog entry disagrees with the dataset source.",
+            correction: "Reconcile the release name and date with dataset metadata.",
           });
       }
     }
     if (typeof row.release !== "boolean") usable = false;
     if (index && row.release === true) boundary = true;
     try {
-      if (typeof version !== "string")
-        throw new Error("Expected a release name.");
+      if (typeof version !== "string") throw new Error("Expected a release name.");
       const key = versionKey(version);
-      if (
-        (dataset === pilot) !== (key.baseline === "20xP4") ||
-        (key.date && key.date !== row.last_updated)
-      )
+      if (key.baseline === "20xP4" || (key.date && key.date !== row.last_updated))
         throw new Error("Wrong dataset or date for " + version);
     } catch (error) {
       usable = false;
@@ -295,8 +230,7 @@ export function agreement(log: Snapshot, source: Snapshot, dataset = section) {
         actual: version,
         expected: earlier ? "unique version" : "older than " + previous,
         message: "Versions must be unique and newest first.",
-        correction:
-          "Combine duplicate entries and order versions newest first.",
+        correction: "Combine duplicate entries and order versions newest first.",
       });
     }
     if (!earlier) seen.set(version, at);
@@ -305,10 +239,7 @@ export function agreement(log: Snapshot, source: Snapshot, dataset = section) {
   return { issues, pending: usable ? pending : undefined };
 }
 
-export function boundaries(
-  pending: string[],
-  manifest: Snapshot,
-): Diagnostic[] {
+export function boundaries(pending: string[], manifest: Snapshot): Diagnostic[] {
   const actual = fields(manifest.value).included_versions;
   if (
     Array.isArray(actual) &&
@@ -323,8 +254,7 @@ export function boundaries(
       expected: pending,
       actual: actual ?? "(absent)",
       code: "pending-versions",
-      message:
-        "Included versions do not match the consolidated release boundary.",
+      message: "Included versions do not match the consolidated release boundary.",
       correction:
         "Include the newest entry and consecutive older drafts up to the preceding release.",
     },

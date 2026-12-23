@@ -1,13 +1,7 @@
 // Workflow-only service boundary. No checkout or generation commands.
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  base,
-  compareVersions,
-  distributionFiles,
-  maxArchive,
-  versionKey,
-} from "fedramp-rules-validation/distribution";
+import { base, compareVersions, maxArchive } from "fedramp-rules-validation/distribution";
 import { check, inspect, type Candidate } from "./candidate";
 import { publication, repository, requireFork } from "./fork";
 
@@ -188,7 +182,10 @@ async function release(candidate: Candidate, write: boolean, force: boolean, req
     force || !existing || existing.draft || current,
     "Published release has no asset.",
   );
-  const published = new Set<string>();
+  // Only the current release's payload is in scope. Use published version
+  // names for monotonicity and resolve a tag only to identify a moving alias.
+  const alias = await gh.tag("2026");
+  let known = force || !alias || alias === commit;
   for (const item of releases) {
     const name = item.tag_name;
     if (
@@ -197,22 +194,10 @@ async function release(candidate: Candidate, write: boolean, force: boolean, req
       !/^(?:[a-zA-Z0-9][a-zA-Z0-9_-]*\.v\d{2,}|2026\.\d\d\.\d\d(?:\.\d{2,})?)$/.test(name)
     )
       continue;
-    versionKey(name);
     requireValue(compareVersions(name, version) <= 0, "Refusing rollback from " + name);
-    const tag = await gh.tag(name);
-    if (tag) published.add(tag);
-    else requireValue(force && name === version, "Missing historical tag " + name);
-    if (name !== version) {
-      const history = await gh.asset(item);
-      requireValue(history?.bytes, "Missing historical asset " + name);
-      distributionFiles(history.bytes, name, true);
-    }
+    if (!known && (await gh.tag(name)) === alias) known = true;
   }
-  const alias = await gh.tag("2026");
-  requireValue(
-    force || !alias || alias === commit || published.has(alias),
-    "2026 tag does not point to a known release.",
-  );
+  requireValue(known, "2026 tag does not point to a known release.");
   if (!write)
     return force
       ? "Forced preview. Reissue " +
@@ -251,10 +236,18 @@ async function release(candidate: Candidate, write: boolean, force: boolean, req
     );
   }
   if (existing.draft)
-    await gh.api("/releases/" + existing.id, {
+    existing = await gh.api<Release>("/releases/" + existing.id, {
       method: "PATCH",
       data: { draft: false, make_latest: "true" },
     });
+  requireValue(
+    !existing.draft &&
+      !existing.prerelease &&
+      existing.tag_name === version &&
+      existing.name === metadata.name &&
+      existing.body === metadata.body,
+    "Unexpected published release metadata.",
+  );
   await gh.point("2026", alias, commit);
   requireValue(
     (await gh.tag(version)) === commit && (await gh.tag("2026")) === commit,
