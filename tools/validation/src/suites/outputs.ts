@@ -9,6 +9,7 @@ import { artifacts, checkGenerator, outcomes } from "../outputs/artifacts";
 import { build, sha } from "../outputs/build";
 import { differences } from "../outputs/compare";
 import { expected, projectionNumbers, requests, type Request } from "../outputs/profiles";
+import type { Entry } from "../outputs/history";
 import type { agreement, changelog } from "../outputs/changelog";
 import { openOutputInputs } from "./rules";
 
@@ -102,18 +103,18 @@ export async function verifyOutputs(
   }
   let cleanup: (() => void) | undefined;
   try {
-    let consolidated: string | undefined;
+    let consolidated: Entry[] | undefined;
     let log: ReturnType<typeof changelog> | undefined;
     let history: ReturnType<typeof agreement> | undefined;
     if (release) {
       try {
-        const { changelog } = await import("../outputs/changelog");
+        const { changelog, section } = await import("../outputs/changelog");
         const logBytes = readFileSync(files.get("changelog")!);
         log = changelog(logBytes, () => result.schemaCompiles++);
         // Report the file hash, but tie reuse only to the section passed to the rollup (25A).
         if (log.snapshot && !log.issues.length) {
-          consolidated = JSON.stringify(log.snapshot.value);
-          result.fingerprints.changelog = sha(consolidated);
+          consolidated = fields(log.snapshot.value)[section] as Entry[];
+          result.fingerprints.changelog = sha(JSON.stringify(log.snapshot.value));
         }
         result.inputs.push({
           sourceId: "changelog",

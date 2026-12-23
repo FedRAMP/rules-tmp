@@ -4,7 +4,8 @@ import { decode } from "../core/inputs";
 import { object, type Snapshot } from "../core/json";
 import type { Diagnostic, InputResult, RunResult } from "../core/types";
 import { fields } from "../fedramp/records";
-import { archive, sha } from "./build";
+import { archive } from "./archive";
+import { sha } from "./build";
 import { generator, type Request } from "./profiles";
 
 export function artifacts(dir: string, files: Map<string, string>, report: RunResult) {
