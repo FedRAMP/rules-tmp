@@ -351,7 +351,7 @@ Each check links directly to its implementation. The evidence column names the c
 | 13 · definitions CLI emits the full canonical FRD collection and release metadata | 20H 20I | C | [`exports.definitions`][impl-def] [`exports.generator`][impl-gen] | [exports][test-exports] [outputs][test-outputs] Whole FRD and metadata. Actual generator string fails. | Exporter |
 | 14 · provider JSON exports select and resolve records from the canonical source | 9A 20A 20B 20C 20D 20E 20F 20G 20I 20J | C | [`exports.requests`][impl-req] [`exports.providers`][impl-exp] [`exports.generator`][impl-gen] | [exports][test-exports] [outputs][test-outputs] Six profiles, all declarations and contents, defaults, unsupported requests and actual path. | Exporter |
 
-### [release](tools/release/test_release.py)
+### [release](https://github.com/FedRAMP/rules-tmp/blob/6cb840be565e4373763edebf96159b5218f2ed61/tools/release/test_release.py)
 
 | Original case or behavior | Audit | Decision | Replacement | Verification | Dependency or gap |
 | --- | --- | --- | --- | --- | --- |

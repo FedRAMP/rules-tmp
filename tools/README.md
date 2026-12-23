@@ -15,18 +15,7 @@ mise exec -- bun run check
 
 Run subsequent commands from `tools/` unless specified otherwise. Prefix Bun commands with `mise exec --` if mise is inactive. Installation may require network access. `setup:validation` installs the [host](bun.lock) and [portable package](validation/bun.lock) independently with frozen locks and lifecycle scripts disabled. Use `bun run setup:validation --offline` with a populated writable Bun cache. The tools suite also needs a writable cache for its offline packed-consumer proof. Install both projects even if you only plan to run the fast check.
 
-For `test:all`, `test:release` and `test:outputs` generation use Python 3.13+ and the [pinned release dependencies](release/requirements.txt). With a fresh virtual environment in the current shell, run the following from `tools/`.
-
-```bash
-work=$(mktemp -d)
-python3 -m venv "$work/venv"
-source "$work/venv/bin/activate"
-python3 -m pip install --disable-pip-version-check --no-deps -r release/requirements.txt
-python3 -m pip check
-bun run test:all
-```
-
-The shared checks run in TypeScript on Bun. The current builder runs isolated Python via `PATH` and ZIP replay uses Python's standard library. Loose exports and routine source validation need only Bun. [Replacing the Python release tools](../TEST-INTEGRATION.md#coverage-and-consumers) is separate work. The [Phase 7B findings](../TEST-INTEGRATION.md) currently make both source and full checks exit `1`.
+Use `bun run test:all` for the complete push workload. Build and verify the versioned ZIP and loose JSON files offline with `bun run release:build --out /path/to/new-directory`. The [release guide](release/README.md#local-checks) covers the manifest, evidence, notes, verification reports and replay. Bun 1.5.0 marks the native ZIP API experimental and can print a warning on stderr.
 
 ## Configuration And Implementation
 
@@ -34,7 +23,7 @@ The shared checks run in TypeScript on Bun. The current builder runs isolated Py
 
 ### Production helpers
 
-The [exporter](export-profile.ts) and [reports](src/reports/index.ts) read `rulesFile` and `schemaFile` relative to [fedramp-rules.config.json](fedramp-rules.config.json). The [loader](src/rules.ts) reads the consolidated document and schema. Both commands use [schema and effective content validation](src/schema-validation.ts) and [FRR and KSI traversal](src/traversal.ts). The [profile selector](src/reports/profile.ts) supplies both the report and the exporter. The [release candidate](release/candidate.py) binds the host sources, configuration and locks to the build. Keep the [output checks](validation/src/suites/outputs.ts) independent of the producer.
+The [exporter](export-profile.ts) and [reports](src/reports/index.ts) read `rulesFile` and `schemaFile` relative to [fedramp-rules.config.json](fedramp-rules.config.json). The [loader](src/rules.ts) reads the consolidated document and schema. Both commands use [schema and effective content validation](src/schema-validation.ts) and [FRR and KSI traversal](src/traversal.ts). The [profile selector](src/reports/profile.ts) supplies both the report and the exporter. The [release candidate](release/candidate.ts) binds the host sources, configuration and locks to the build. Keep the [output checks](validation/src/suites/outputs.ts) independent of the producer.
 
 ## Class Content
 
@@ -72,7 +61,7 @@ and report errors exit nonzero with diagnostics on stderr.
 
 ### Profile
 
-The report considers shared rules and the selected framework bucket. It combines the applicable subset type and class lists, applies the rule’s class inclusion or exclusion, and requires the rule’s own `affects` to contain `Providers`. It includes every certification path and does not filter on dates. Check the path and [effective dates](../README.md#compatibility-and-validation) when deciding what applies to a particular offering.
+The report considers shared rules and the selected framework bucket. It matches type, class and audience within one declaration, applies the rule’s class inclusion or exclusion, and requires the rule’s own `affects` to contain `Providers`. It includes every certification path and does not filter on dates. Check the path and [effective dates](../README.md#compatibility-and-validation) when deciding what applies to a particular offering.
 
 Output lists each matching ID and name under its effective primary force, with a count for each group and dataset order within the group. Secondary forces in statement text do not contribute to the count. An empty selection prints `0 rules`.
 

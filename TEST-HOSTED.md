@@ -33,7 +33,7 @@ diff -u <(jq -S 'del(.jobs[].log)' "$local_json") <(jq -S 'del(.jobs[].log)' "$p
 
 ## 3. Verify release preparation and handoff separately
 
-On the verified fork main SHA use the manual workflow with dry run enabled and replacement disabled. First capture the uncorrected pilot history failure. After updating both histories, verify the handoff even if the inherited moving tag blocks the GitHub preview.
+On the verified fork main SHA use the manual workflow with dry run enabled and replacement disabled. The initial failure and the inherited tag conflict are preserved in the [original runs](TEST-INTEGRATION.md#fork-verification-on-main). Verify the current handoff using only the consolidated dataset.
 
 * Check that preparation ran once and passed a single same-run artifact ID and SHA-256 to verification. Record the ZIP hash separately.
 * Download `Rules Release Candidate <attempt>` and `checks-verify-<attempt>`. Recheck the identity using the independent digest from the preparation log and the exact checkout. Follow the [offline commands](tools/release/README.md#local-checks). Require the same report, all eight output checks and zero rebuilds on replay.
@@ -41,4 +41,4 @@ On the verified fork main SHA use the manual workflow with dry run enabled and r
 
 ## 4. Record the decision
 
-Keep the Python discovery step until the hosted handoff is proven. After the TypeScript switch, repeat verification before any write. The fork trial includes a forced preview to repair the inherited alias, publication, an ordinary retry, then a second reviewed main commit, conflict check, forced preview and replacement. Confirm the published asset hash, both tag targets, preserved release ID on replacement and unchanged historical tags. Leave evidence for a separate future review before transferring changes to the parent working branch.
+Check the verified candidate and forced preview before any test publication. Use the same commit while main remains unchanged. The fork trial includes a forced preview to repair the inherited alias, publication, an ordinary retry, then a second reviewed main commit, conflict check, forced preview and replacement. Confirm the published asset hash, both tag targets, preserved release ID on replacement and unchanged historical tags. Leave evidence for a separate future review before transferring changes to the parent working branch.
