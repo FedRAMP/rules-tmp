@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createZipArchiveSync, ZipEntry } from "node:zlib";
+import * as zlib from "node:zlib";
 import {
   makeArchive,
   readArchive,
@@ -44,7 +44,9 @@ test("the full ZIP must contain every expected path and exact source bytes", () 
       entries.delete(enriched);
     }
     const edited = Buffer.concat([
-      ...createZipArchiveSync([...entries].map(([name, data]) => ZipEntry.createSync(name, data))),
+      ...zlib.createZipArchiveSync(
+        [...entries].map(([name, data]) => zlib.ZipEntry.createSync(name, data)),
+      ),
     ]);
     expect(inventory(edited, version, source, schema).issues[0]?.code).toBe("zip-inventory");
   }

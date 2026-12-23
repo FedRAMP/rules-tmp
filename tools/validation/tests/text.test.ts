@@ -109,6 +109,29 @@ test("definitions accept an optional common boolean and reject both legacy flags
   ]);
 });
 
+test("only exact repeats within one alts array point back to the first alias", async () => {
+  const base = document(),
+    overlay = document(true);
+  for (const source of [base, overlay])
+    Object.assign(source.FRD.data.all["FRD-ONE"], { alts: ["Term", "term"] });
+  expect((await check(base, overlay)).result.findings).toEqual([]);
+
+  Object.assign(overlay.FRD.data.all["FRD-ONE"], { alts: ["Term", "term", "Term", "Term"] });
+  const { result } = await check(base, overlay);
+  const path = "/FRD/data/all/FRD-ONE/alts/";
+  expect(result.findings).toMatchObject(
+    [2, 3].map((i) => ({
+      checkId: "fedramp.glossary",
+      code: "duplicate-alias",
+      severity: "error",
+      recordId: "FRD-ONE",
+      at: { sourceId: "extra", pointer: path + i },
+      related: [{ sourceId: "extra", pointer: path + 0 }],
+      actual: "Term",
+    })),
+  );
+});
+
 test("common terms still participate in alias lookup and overlay ambiguity checks", async () => {
   const base = document(),
     overlay = document(true);

@@ -656,6 +656,31 @@
     ]
   },
   {
+    "id": "duplicate-alias",
+    "select": "definition",
+    "edit": [{ "op": "set", "path": "/alts", "value": ["Sample Alias", "Sample Alias"] }],
+    "expect": [
+      {
+        "checkId": "fedramp.glossary",
+        "code": "duplicate-alias",
+        "severity": "error",
+        "path": "/alts/1",
+        "related": ["/alts/0"],
+        "actual": "Sample Alias"
+      }
+    ]
+  },
+  {
+    "id": "alias-case-variants",
+    "select": "definition",
+    "edit": [
+      { "op": "set", "path": "/term", "value": "Sample Alias" },
+      { "op": "set", "path": "/alts", "value": ["Sample Alias", "sample alias"] }
+    ],
+    "expect": [],
+    "pass": ["fedramp.glossary"]
+  },
+  {
     "id": "stale-name",
     "select": "named-citation",
     "edit": [{ "op": "set", "path": "$notePath", "value": "$stale" }],
@@ -1264,6 +1289,58 @@
         "code": "pattern",
         "severity": "error",
         "path": "/effective/signup_url"
+      }
+    ]
+  },
+  {
+    "id": "reference-without-url",
+    "select": "link",
+    "edit": [{ "op": "remove", "path": "/reference_url" }],
+    "expect": [
+      {
+        "checkId": "fedramp.destinations",
+        "code": "unpaired-reference",
+        "severity": "error",
+        "path": "/reference",
+        "expected": "reference_url"
+      }
+    ]
+  },
+  {
+    "id": "url-without-reference",
+    "select": "link",
+    "edit": [{ "op": "remove", "path": "/reference" }],
+    "expect": [
+      {
+        "checkId": "fedramp.destinations",
+        "code": "unpaired-reference",
+        "severity": "error",
+        "path": "/reference_url",
+        "expected": "reference"
+      }
+    ]
+  },
+  {
+    "id": "legacy-reference-url",
+    "select": "link",
+    "edit": [{ "op": "rename", "path": "/reference_url", "value": "/referenceurl" }],
+    "expect": [],
+    "pass": ["fedramp.destinations", "schema.validate"]
+  },
+  {
+    "id": "legacy-url-without-reference",
+    "select": "link",
+    "edit": [
+      { "op": "rename", "path": "/reference_url", "value": "/referenceurl" },
+      { "op": "remove", "path": "/reference" }
+    ],
+    "expect": [
+      {
+        "checkId": "fedramp.destinations",
+        "code": "unpaired-reference",
+        "severity": "error",
+        "path": "/referenceurl",
+        "expected": "reference"
       }
     ]
   },

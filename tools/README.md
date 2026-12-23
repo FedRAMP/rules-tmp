@@ -45,7 +45,7 @@ Use `bun run test:all` for offline work and `bun run test:full` to reproduce the
 | Command | Scope |
 | --- | --- |
 | `bun run check` (also `check:rules`) | Check the configured consolidated source, then the pilot-specific overlay. Validate schema, semantics, citations, controls, history, ID order and formatting. |
-| `bun run test:unit` | Run local Bun tests without the integration and portability files, typechecks or aggregate suite entry points. |
+| `bun run test:unit` | Run local Bun tests, including `ci/tests/integration.test.ts`. Skip the validator integration and portability tests, typechecks and aggregate suite entry points. |
 | `bun run test:tools` | Typecheck both projects, run the explicit tests and packed consumer, catalog and short seeded pass. The source result remains separately visible. |
 | `bun run test:exports` | Check definitions, provider profiles, enriched exports and unsupported requests. |
 | `bun run test:release` | Check consolidated changelog, source agreement, pending versions and readable/compact JSON pairs. |

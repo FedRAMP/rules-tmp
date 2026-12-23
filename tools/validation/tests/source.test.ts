@@ -84,6 +84,61 @@ test("control references allow families outside CTL and parameter IDs are local 
   );
 });
 
+test("each definition, rule and indicator pairs its own reference and URL", () => {
+  const d = document();
+  const url = "https://example.gov/source";
+  const entries = [
+    [d.FRD.data.all["FRD-ONE"], "/FRD/data/all/FRD-ONE"],
+    [d.FRR.ABC.data.all.DEF["ABC-DEF-ONE"], "/FRR/ABC/data/all/DEF/ABC-DEF-ONE"],
+    [d.KSI.ABC.indicators["KSI-ABC-ONE"], "/KSI/ABC/indicators/KSI-ABC-ONE"],
+  ] as const;
+  expect(destinations(index(d))).toEqual([]);
+  for (const [entry, pointer] of entries) {
+    Object.assign(entry, { reference: "Source" });
+    expect(destinations(index(d))).toMatchObject([
+      {
+        code: "unpaired-reference",
+        severity: "error",
+        at: { pointer: pointer + "/reference" },
+        expected: "reference_url",
+      },
+    ]);
+    Object.assign(entry, { reference: undefined, reference_url: url });
+    expect(destinations(index(d))).toMatchObject([
+      {
+        code: "unpaired-reference",
+        severity: "error",
+        at: { pointer: pointer + "/reference_url" },
+        expected: "reference",
+      },
+    ]);
+    Object.assign(entry, { reference: "Source" });
+    expect(destinations(index(d))).toEqual([]);
+  }
+});
+
+test("only definitions can pair a reference with legacy referenceurl", () => {
+  const d = document();
+  const definition = d.FRD.data.all["FRD-ONE"];
+  const referenceurl = "https://example.gov/source";
+  Object.assign(definition, { referenceurl });
+  expect(destinations(index(d))).toMatchObject([
+    {
+      code: "unpaired-reference",
+      at: { pointer: "/FRD/data/all/FRD-ONE/referenceurl" },
+      expected: "reference",
+    },
+  ]);
+  Object.assign(definition, { reference: "Source" });
+  expect(destinations(index(d))).toEqual([]);
+  for (const entry of [d.FRR.ABC.data.all.DEF["ABC-DEF-ONE"], d.KSI.ABC.indicators["KSI-ABC-ONE"]])
+    Object.assign(entry, { reference: "Source", referenceurl });
+  expect(destinations(index(d)).map((issue) => issue.at.pointer)).toEqual([
+    "/FRR/ABC/data/all/DEF/ABC-DEF-ONE/reference",
+    "/KSI/ABC/indicators/KSI-ABC-ONE/reference",
+  ]);
+});
+
 test("offline notification methods select the target syntax and signup links include framework blocks", () => {
   const d = document();
   const list = ["web", "form", "email", "update", "varies"].map((method, i) => ({

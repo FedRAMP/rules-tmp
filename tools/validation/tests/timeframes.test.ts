@@ -13,6 +13,16 @@ function example(statement: string, fields = {}) {
 const validate = (d: ReturnType<typeof document>) => timeframes(index(d));
 const range = { timeframe_type: "bizdays", timeframe_num_min: 3, timeframe_num_max: 10 };
 
+test("VDR-TFR-PVR allows an empty PAIN level 1 group for classes B–D", async () => {
+  const d = document();
+  d.FRR.ABC.info.subsets.DEF.applicability.classes = ["A", "B", "C", "D"];
+  // Level 1 has no mandatory remediation timeframe, but the group is still required.
+  const group = { remediation: { timeframe_type: "days", timeframe_num: 7, description: "Act." } };
+  const variant = { pain_timeframes: { 1: {}, 2: group, 3: group, 4: group, 5: group } };
+  Object.assign(rule(d), { varies_by_class: { b: variant, c: variant, d: variant } });
+  expect((await check(d)).result.findings).toEqual([]);
+});
+
 test("agreed range wording, lower bound, unit, swapped and equal bounds", () => {
   for (const phrase of [
     "wait at least 3 business days after notice AND within 10 business days of release.",
