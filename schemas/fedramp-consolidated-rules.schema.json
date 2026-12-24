@@ -13,6 +13,7 @@
         "description": { "type": "string" },
         "version": { "$ref": "#/$defs/rules_version" },
         "last_updated": { "type": "string", "format": "date" },
+        "adopt_by": { "type": "string", "format": "date" },
         "meta": {
           "type": "object",
           "required": ["generated", "baseline", "source", "profiles"],

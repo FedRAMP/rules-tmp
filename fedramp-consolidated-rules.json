@@ -4,6 +4,7 @@
     "description": "This datafile contains the Consolidated Rules for FedRAMP in structured machine-readable text. It includes definitions, requirements, recommendations, key security indicators, and control guidance. For more information about how to use this data, please check https://www.fedramp.gov/2026/sources.",
     "version": "34",
     "last_updated": "2027-01-05",
+    "adopt_by": "2027-03-31",
     "meta": {
       "generated": false,
       "baseline": "CR26",
