@@ -7293,6 +7293,7 @@
               "statement": "Providers MUST include metadata (including metadata about federal customer data) in the Minimum Assessment Scope ONLY IF MAS-CSO-IIR (Identify Information Resources) APPLIES.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "A machine readable output containing all required data of the metadata collected or maintained by the cloud service offering that are likely to handle federal customer data or likely to impact the confidentiality, integrity, or availability of federal customer data handled by the cloud service offering.",
@@ -7319,6 +7320,7 @@
               ],
               "force": "MAY",
               "affects": ["Providers"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -7464,6 +7466,7 @@
               "statement": "Advisors MUST complete the Advisor Listing Request Form to request listing in the FedRAMP Marketplace.",
               "force": "MUST",
               "affects": ["Advisors"],
+              "designation": "DVR",
               "notification": [
                 {
                   "party": "FedRAMP",
@@ -7493,6 +7496,7 @@
               ],
               "force": "MUST",
               "affects": ["Advisors"],
+              "designation": "DVR",
               "timeframe_type": "bizdays",
               "timeframe_num": 5,
               "updated": [
@@ -7513,6 +7517,7 @@
               ],
               "force": "MUST",
               "affects": ["Advisors"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "URL to the human-readable data.",
@@ -7625,6 +7630,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "URL to the human-readable data.",
@@ -7664,6 +7670,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "notification": [
                 {
                   "party": "FedRAMP",
@@ -7707,6 +7714,7 @@
               "statement": "Assessors MUST complete the Assessor Listing Request Form to request listing in the FedRAMP Marketplace.",
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "DVR",
               "notification": [
                 {
                   "party": "FedRAMP",
@@ -7731,6 +7739,7 @@
               "statement": "Assessors MUST obtain and maintain FedRAMP Recognition to be listed in the FedRAMP Marketplace.",
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -7749,6 +7758,7 @@
               ],
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "URL to the human-readable data.",
@@ -7796,6 +7806,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "timeframe_type": "months",
               "timeframe_num": 3,
               "updated": [
@@ -7816,6 +7827,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "timeframe_type": "years",
               "timeframe_num": 2,
               "updated": [
@@ -7939,6 +7951,7 @@
               ],
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -7958,6 +7971,7 @@
               ],
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "DVR",
               "timeframe_type": "years",
               "timeframe_num": 2,
               "updated": [
@@ -7972,6 +7986,7 @@
               "statement": "Assessors MUST report information relating to any foreign interest, foreign influence, or foreign control of the independent assessment service to FedRAMP annually.",
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "DVR",
               "timeframe_type": "years",
               "timeframe_num": 1,
               "notification": [
@@ -7997,6 +8012,7 @@
               ],
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "DVR",
               "timeframe_type": "years",
               "timeframe_num": 1,
               "updated": [
@@ -8011,6 +8027,7 @@
               "statement": "Assessors MUST supply a corrective action plan when FedRAMP requires one for performance standards deficiencies or organizational risks.",
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -8023,6 +8040,7 @@
               "statement": "Assessors MUST report updated information relating to any foreign interest, foreign influence, or foreign control of the independent assessment service within 48 hours of any change in foreign ownership or control.",
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "BAR",
               "timeframe_type": "hours",
               "timeframe_num": 48,
               "notification": [
@@ -8059,6 +8077,7 @@
               "reference_url": "https://portal.a2la.org/documents/",
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "BAR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -8095,6 +8114,7 @@
               ],
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -8110,6 +8130,7 @@
               ],
               "force": "MUST",
               "affects": ["Assessors"],
+              "designation": "DVR",
               "timeframe_type": "years",
               "timeframe_num": 2,
               "updated": [
@@ -8230,6 +8251,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "URL or explanation of how to request these materials.",
@@ -8248,6 +8270,7 @@
               "statement": "Providers SHOULD make the Secure Configuration Guide available publicly.",
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "Explanation of how to access this information",
@@ -8372,6 +8395,7 @@
               "statement": "Providers SHOULD also provide the Secure Configuration Guide in a machine-readable format that can be used by customers or third-party tools to compare against current settings.",
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "Explanation of how to access this information or explanation why this functionality is not available"
@@ -8389,6 +8413,7 @@
               "statement": "Providers SHOULD provide versioning and a release history for recommended secure default settings for top-level administrative accounts and privileged accounts as they are adjusted over time.",
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "Explanation of how to access this information or explanation why this functionality is not available"
@@ -8604,6 +8629,7 @@
               ],
               "force": "MAY",
               "affects": ["Providers"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -8674,6 +8700,7 @@
               "statement": "Providers MUST keep 12 months of historical Significant Change Notifications available with their FedRAMP Certification Data.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "Explanation of how FedRAMP can obtain this information."
@@ -8693,6 +8720,7 @@
               "statement": "Providers MUST make ALL Significant Change Notifications and related audit records available in human-readable and JSON formats.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "URL or explanation of how to request these materials.",
@@ -8730,6 +8758,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "A recent Significant Change Notification or sample Significant Change Notification"
@@ -8754,6 +8783,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "Explanation of how FedRAMP can obtain this information."
@@ -8775,6 +8805,7 @@
               ],
               "force": "MAY",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": ["Current list of available notification mechanisms"]
               },
@@ -8814,6 +8845,7 @@
               ],
               "force": "SHOULD NOT",
               "affects": ["Providers"],
+              "designation": "DVR",
               "examples": [
                 {
                   "id": "Tips on ongoing operations",
@@ -8858,6 +8890,7 @@
               "statement": "Providers MUST notify all necessary parties within 5 business days after finishing transformative changes, including updates to all previously sent information.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "At least the most recent post deployment SCN notification for a transformative change including the date it was sent and the date the change was applied. Additional examples may be provided. If no transformative SCN notifications have been sent then this artifact is not required."
@@ -8890,6 +8923,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "At least the most recent after verification SCN notification for a transformative change including the date it was sent and the date the change was applied. Additional examples may be provided. If no transformative SCN notifications have been sent then this artifact is not required."
@@ -8917,6 +8951,7 @@
               "statement": "Providers MUST notify all necessary parties of final plans for transformative changes at least 10 business days before starting transformative changes, including updates to all previously sent information.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "At least the most recent final SCN notification for a transformative change including the date it was sent and the date the change was applied. Additional examples may be provided. If no transformative SCN notifications have been sent then this artifact is not required."
@@ -8944,6 +8979,7 @@
               "statement": "Providers MUST notify all necessary parties of initial plans for transformative changes at least 30 business days before starting transformative changes, including a summary of any likely security impacts or changes in risk.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "At least the most recent initial SCN notification for a transformative change including the date it was sent and the date the change was applied. Additional examples may be provided. If no transformative SCN notifications have been sent then this artifact is not required."
@@ -8974,6 +9010,7 @@
               ],
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "Third Party assessment report OR explanation why a third party assessor was not engaged"
@@ -9011,6 +9048,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "Date of the most recent transformative change and the date of the corresponding documentation update. If no documentation updates were required as the result of this change, explain how this was determined."
@@ -9166,6 +9204,7 @@
               },
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "schema": {
                 "name": "FedRAMP Security Decision Record Schema",
                 "url": "https://fedramp.gov/schemas/fedramp-security-decision-record-schema-2026-06-24.json"
@@ -9194,6 +9233,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "34",
@@ -9243,6 +9283,7 @@
                 "For initial FedRAMP Certification, providers will need to have mechanisms in place and agree to meet this requirement in the event the cloud service has not been operating with related metrics available for the required period prior to applying for initial certification."
               ],
               "affects": ["Providers"],
+              "designation": "DVR",
               "schema": {
                 "name": "FedRAMP Security Decision Record Schema",
                 "url": "https://fedramp.gov/schemas/fedramp-security-decision-record-schema-2026-06-24.json"
@@ -9270,6 +9311,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "schema": {
                 "name": "FedRAMP Security Decision Record Schema",
                 "url": "https://fedramp.gov/schemas/fedramp-security-decision-record-schema-2026-06-24.json"
@@ -9301,6 +9343,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -9498,6 +9541,7 @@
               },
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "BAR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -9510,6 +9554,7 @@
               "statement": "Providers MUST treat problems or failures with their vulnerability detection and response processes as vulnerabilities.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "BAR",
               "controls": ["au-5.2", "si-4", "si-4.1", "si-7.7"],
               "updated": [
                 {
@@ -9527,6 +9572,7 @@
               "statement": "Providers SHOULD NOT weaken the security of information resources to facilitate vulnerability scanning, detection, or assessment activities.",
               "force": "SHOULD NOT",
               "affects": ["Providers"],
+              "designation": "BAR",
               "controls": ["ra-5.5", "si-2"],
               "updated": [
                 {
@@ -9573,6 +9619,7 @@
               "statement": "Providers MAY sample effectively identical information resources, especially machine-based information resources, when performing vulnerability detection UNLESS doing so would decrease the efficiency or effectiveness of vulnerability detection.",
               "force": "MAY",
               "affects": ["Providers"],
+              "designation": "BAR",
               "controls": ["ra-5.3", "ra-5.5"],
               "updated": [
                 {
@@ -9964,6 +10011,7 @@
               },
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "DVR",
               "controls": ["si-2.3"],
               "updated": [
                 {
@@ -9985,6 +10033,7 @@
               "statement": "Providers SHOULD mitigate or remediate remaining vulnerabilities during routine operations as determined necessary by the provider.",
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -10238,6 +10287,7 @@
               "statement": "Providers MUST assume the exploitation of vulnerabilities can be automated UNLESS they have evidence proving otherwise.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "BAR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -10277,6 +10327,7 @@
               "statement": "Providers SHOULD evaluate detected vulnerabilities, considering the context of the cloud service offering, to determine if they are false positive vulnerabilities.",
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "BAR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -10352,6 +10403,7 @@
               "statement": "Providers SHOULD evaluate detected vulnerabilities, considering the context of the cloud service offering, to identify logical groupings of affected information resources that may improve the efficiency and effectiveness of vulnerability response by consolidating further activity; FedRAMP Vulnerability Detection and Response rules are then applied to these consolidated groupings of vulnerabilities instead of each individual detected instance.",
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -10402,6 +10454,7 @@
               ],
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "A recent vulnerability report or a sample vulnerability report"
@@ -10438,6 +10491,7 @@
               ],
               "force": "MUST NOT",
               "affects": ["Providers"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -10450,6 +10504,7 @@
               "statement": "Providers MUST responsibly report vulnerability detection and response activity (including persistent verification and validation) to all necessary parties persistently, summarizing ALL activity since the previous report.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "schema": {
                 "name": "FedRAMP Vulnerability Detail Report (VER-RPT-VDT)",
                 "url": "https://fedramp.gov/schemas/fedramp-vulnerability-detail-report-schema-2026-06-24.json"
@@ -10481,6 +10536,7 @@
               "statement": "Providers MAY responsibly disclose vulnerabilities publicly or with other parties if the provider determines doing so will NOT likely lead to exploitation.",
               "force": "MAY",
               "affects": ["Providers"],
+              "designation": "BAR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -10547,6 +10603,7 @@
               },
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "DVR",
               "timeframe_type": "days",
               "updated": [
                 {
@@ -10572,6 +10629,7 @@
                 }
               },
               "affects": ["Providers"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
@@ -10584,6 +10642,7 @@
               "statement": "Providers MUST categorize any vulnerability that is not or will not be fully mitigated or remediated within 192 days of evaluation as an accepted vulnerability.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "timeframe_type": "days",
               "timeframe_num": 192,
               "updated": [
@@ -10598,6 +10657,7 @@
               "statement": "Providers MUST report vulnerability detection and response activity to all necessary parties in a consistent format that is human readable at least monthly.",
               "force": "MUST",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "A recent vulnerability report or a sample vulnerability report"
@@ -10633,6 +10693,7 @@
               },
               "force": "SHOULD",
               "affects": ["Providers"],
+              "designation": "DVR",
               "artifacts": {
                 "all": [
                   "URL and access instructions for historical vulnerability detection and response activity in machine readable format or an explanation of why machine readable content is not being provided"
@@ -10666,6 +10727,7 @@
                 }
               },
               "affects": ["Providers"],
+              "designation": "DVR",
               "updated": [
                 {
                   "version": "2026.06.24.01",
